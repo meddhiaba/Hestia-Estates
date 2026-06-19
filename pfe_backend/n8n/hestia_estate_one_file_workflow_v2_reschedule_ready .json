@@ -1,0 +1,2331 @@
+{
+  "name": "hestia_estate_one_file_workflow_v2_reschedule_ready",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rdv/start",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "d4d802f4-2faa-4301-aaa9-43883e7a9d61",
+      "name": "Webhook - Start Link",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -352,
+        -32
+      ],
+      "webhookId": "hestia-rdv-start-v2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "af830242-ed99-443d-bc85-614db7c1714d",
+              "name": "propertyId",
+              "value": "={{$json.body?.propertyId || $json.propertyId || $json.query?.propertyId || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "c2ab99b8-933a-408d-a8cf-db92cde312c6",
+              "name": "botUsername",
+              "value": "={{(() => { const raw = String($json.body?.telegramBotUsername || $json.telegramBotUsername || 'Hestia_Estates_Bot').replace(/^@/, '').trim(); return raw.toLowerCase() === 'hestia_estate_bot' ? 'Hestia_Estates_Bot' : raw; })()}}",
+              "type": "string"
+            },
+            {
+              "id": "c1806d7a-cc57-447e-b8b3-4cb6a4a379cf",
+              "name": "clientId",
+              "value": "={{$json.body?.clientId || $json.clientId || $json.query?.clientId || ''}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "66cff750-e368-41fb-98dc-649cbb61cd96",
+      "name": "Set Start Inputs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -112,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const startTokenRaw = $json.startToken || $json.body?.startToken || '';\nconst botUsernameRaw = $json.botUsername || $json.telegramBotUsername || '';\nconst botUsername = String(botUsernameRaw).replace(/^@/, '').trim();\nconst startToken = String(startTokenRaw).trim();\n\nif (!startToken) {\n  return [\n    {\n      json: {\n        success: false,\n        message: 'Missing required field: startToken',\n      },\n    },\n  ];\n}\n\nif (!/^visit_t1_[A-Za-z0-9_-]{16,64}$/.test(startToken)) {\n  return [\n    {\n      json: {\n        success: false,\n        message: 'Invalid startToken format',\n      },\n    },\n  ];\n}\n\nif (!botUsername) {\n  return [\n    {\n      json: {\n        success: false,\n        message: 'Missing Telegram bot username',\n      },\n    },\n  ];\n}\n\nreturn [\n  {\n    json: {\n      success: true,\n      data: {\n        startToken,\n        deepLink: `https://t.me/${botUsername}?start=${startToken}`,\n      },\n    },\n  },\n];"
+      },
+      "id": "f07c89ff-82f5-4a01-95e8-edb09a3725cc",
+      "name": "Build Deep Link",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{$json}}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "cdd5b531-2252-47a3-a371-9b56f8a92ac5",
+      "name": "Respond Start Link",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        368,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "037d4c7a-9b1d-49dd-9244-865911335b40",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        320
+      ],
+      "webhookId": "63bb2ffa-0b01-46fe-b18c-7c97caa65317",
+      "credentials": {
+        "telegramApi": {
+          "id": "8Qo6hMhZB0FrYJti",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1f6b0e0d-def4-4623-af55-39bd8e27930a",
+              "name": "backendTelegramWebhookUrl",
+              "value": "={{$env.BACKEND_TELEGRAM_WEBHOOK_URL || 'http://localhost:3000/integration_v2/telegram/webhook'}}",
+              "type": "string"
+            },
+            {
+              "id": "5478ea98-65a1-4909-bb40-3d907776707c",
+              "name": "update_id",
+              "value": "={{$json.update_id || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "372da39a-3502-4976-81cd-536111738606",
+              "name": "message_id",
+              "value": "={{$json.message?.message_id || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "88bd0399-f6e4-469d-a06c-5c200464ed6b",
+              "name": "message_date",
+              "value": "={{$json.message?.date || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "53ddb9e5-14e3-4d66-addd-cc20d61b5483",
+              "name": "text",
+              "value": "={{$json.message?.text || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "6b28f7e4-09b7-47de-bee8-2f108a5d7ae7",
+              "name": "chat_id",
+              "value": "={{$json.message?.chat?.id || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "80edb9a4-fb73-4c97-9efe-9b90d49aa446",
+              "name": "chat_type",
+              "value": "={{$json.message?.chat?.type || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "d3d9ddca-cc78-4301-9424-fcd29e3d9976",
+              "name": "chat_first_name",
+              "value": "={{$json.message?.chat?.first_name || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "9ddb3939-b773-442e-b0e5-16b114be679a",
+              "name": "chat_last_name",
+              "value": "={{$json.message?.chat?.last_name || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "1226e21a-a68c-42fc-b2a8-4c527a84165c",
+              "name": "from_id",
+              "value": "={{$json.message?.from?.id || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "ec9eba45-20eb-4013-af85-19bce5fbbafe",
+              "name": "from_is_bot",
+              "value": "={{$json.message?.from?.is_bot || false}}",
+              "type": "boolean"
+            },
+            {
+              "id": "0d4eb206-dbac-4f75-9664-4eae8bd40192",
+              "name": "from_first_name",
+              "value": "={{$json.message?.from?.first_name || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "64e650a5-0e3d-4614-a08a-5733405332fb",
+              "name": "from_last_name",
+              "value": "={{$json.message?.from?.last_name || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "7563a43f-c205-4042-981f-3d78191d8fec",
+              "name": "from_username",
+              "value": "={{$json.message?.from?.username || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "962f0ca4-568b-438a-bbcc-dea82439afab",
+              "name": "from_language_code",
+              "value": "={{$json.message?.from?.language_code || ''}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "07d30a98-b618-4469-a02b-600a5a629ee1",
+      "name": "Set Telegram Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -112,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.PFE_API_BASE_URL + \"/api/integrations/telegram/webhook\"}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{\nJSON.stringify({\n  update_id: $json.update_id ? Number($json.update_id) : undefined,\n  message: {\n    message_id: $json.message_id ? Number($json.message_id) : undefined,\n    date: $json.message_date ? Number($json.message_date) : undefined,\n    text: $json.text || '',\n    chat: {\n      id: $json.chat_id ? Number($json.chat_id) : undefined,\n      type: $json.chat_type || 'private',\n      first_name: $json.chat_first_name || undefined,\n      last_name: $json.chat_last_name || undefined\n    },\n    from: {\n      id: $json.from_id ? Number($json.from_id) : undefined,\n      is_bot: !!$json.from_is_bot,\n      first_name: $json.from_first_name || '',\n      last_name: $json.from_last_name || undefined,\n      username: $json.from_username || undefined,\n      language_code: $json.from_language_code || undefined\n    }\n  }\n})\n}}",
+        "options": {}
+      },
+      "id": "7edaccbb-3075-45ee-8ce8-913eedba76ab",
+      "name": "Forward Telegram Update To Backend",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        128,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "appointment-side-effects",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "d6667b88-53ad-4bbf-a434-98fe814e2176",
+      "name": "Webhook - Appointment Side Effects",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -336,
+        672
+      ],
+      "webhookId": "hestia-appointment-side-effects-v2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "62a17c29-1771-48f4-8102-3ecf17ede10d",
+              "name": "event",
+              "value": "={{$json.body?.event || $json.event || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "430434be-ae03-425d-9925-b65e187325ca",
+              "name": "appointmentId",
+              "value": "={{$json.body?.appointmentId || $json.appointmentId || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "233ea019-3771-46ae-bfdd-6d1add4d0aa7",
+              "name": "propertyId",
+              "value": "={{$json.body?.propertyId || $json.propertyId || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "02b796bf-63bf-4589-bf4d-e56e09293930",
+              "name": "clientId",
+              "value": "={{$json.body?.clientId || $json.clientId || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "edd595c9-5cae-4e25-b0d2-e5ee5889c82b",
+              "name": "agentEmail",
+              "value": "={{$json.body?.agent?.email || $json.agent?.email || $json.body?.agentEmail || $json.agentEmail || $json.body?.notification?.agentEmail || $json.notification?.agentEmail || $env.DEFAULT_AGENT_EMAIL || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "9d65f41b-09f7-4ea0-8876-9ff1f8bf354a",
+              "name": "calendarId",
+              "value": "={{(() => {\n  const candidate =\n    $json.body?.calendar?.calendarId ||\n    $json.body?.calendar?.calendar_id ||\n    $json.calendar?.calendarId ||\n    $json.calendar?.calendar_id ||\n    $json.body?.calendarId ||\n    $json.body?.calendar_id ||\n    $json.calendarId ||\n    $json.calendar_id ||\n    \"\";\n\n  const normalized = String(candidate || \"\").trim();\n\n  if (!normalized) return \"primary\";\n  return normalized;\n})()}}",
+              "type": "string"
+            },
+            {
+              "id": "61f47d56-34b1-4f6b-a421-a9fcc4c38a32",
+              "name": "summary",
+              "value": "={{$json.body?.summary || $json.summary || 'Property Visit Appointment'}}",
+              "type": "string"
+            },
+            {
+              "id": "75f10672-3ffe-4623-ba76-f653a6070821",
+              "name": "description",
+              "value": "={{$json.body?.description || $json.description || 'Appointment created by backend integration_v2'}}",
+              "type": "string"
+            },
+            {
+              "id": "6aca0ef7-086f-4b41-9fbc-7c985ec3259f",
+              "name": "location",
+              "value": "={{$json.body?.location || $json.location || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "121a0cbe-242e-4b61-960e-06ecace5e5aa",
+              "name": "startTime",
+              "value": "={{$json.body?.calendar?.start || $json.calendar?.start || $json.body?.startTime || $json.startTime || $json.body?.start_time || $json.start_time || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "88095000-7e92-41a8-b524-3eb0dde23ba1",
+              "name": "endTime",
+              "value": "={{$json.body?.calendar?.end || $json.calendar?.end || $json.body?.endTime || $json.endTime || $json.body?.end_time || $json.end_time || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "b4eb32d1-1585-4776-9876-e5b6407773fd",
+              "name": "googleEventId",
+              "value": "={{$json.body?.calendar?.eventId || $json.body?.calendar?.event_id || $json.calendar?.eventId || $json.calendar?.event_id || $json.body?.googleEventId || $json.googleEventId || $json.body?.google_event_id || $json.google_event_id || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "5d8cd671-f12d-41bb-8742-ad9e0faac16a",
+              "name": "previousStartTime",
+              "value": "={{$json.body?.previousStartTime || $json.previousStartTime || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "426d0658-9f96-440d-b062-a5a67e3ec549",
+              "name": "previousEndTime",
+              "value": "={{$json.body?.previousEndTime || $json.previousEndTime || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "auto-clientEmail",
+              "name": "clientEmail",
+              "value": "={{(() => { const agent = String($json.body?.agent?.email || $json.agent?.email || $json.body?.agentEmail || $json.agentEmail || $json.body?.notification?.agentEmail || $json.notification?.agentEmail || \"\").trim().toLowerCase(); const candidates = [ $json.body?.clientEmail, $json.clientEmail, $json.body?.client_email, $json.client_email, $json.body?.client?.email, $json.client?.email, $json.body?.notification?.clientEmail, $json.notification?.clientEmail, $json.body?.notification?.client_email, $json.notification?.client_email, $json.body?.calendar?.clientEmail, $json.calendar?.clientEmail, $json.body?.calendar?.client_email, $json.calendar?.client_email ].map((value) => String(value || \"\").trim()).filter(Boolean); const fromCandidates = candidates.find((email) => email.toLowerCase() !== agent); if (fromCandidates) return fromCandidates; const sourceAttendees = $json.body?.attendees || $json.attendees || $json.body?.calendar?.attendees || $json.calendar?.attendees || []; const attendees = Array.isArray(sourceAttendees) ? sourceAttendees : []; const fromAttendees = attendees.map((entry) => (typeof entry === \"string\" ? entry : entry?.email)).map((email) => String(email || \"\").trim()).filter(Boolean).find((email) => email.toLowerCase() !== agent); return fromAttendees || \"\"; })()}}",
+              "type": "string"
+            },
+            {
+              "id": "auto-emailSubject",
+              "name": "emailSubject",
+              "value": "={{$json.body?.emailSubject || $json.emailSubject || $json.body?.notification?.subject || $json.notification?.subject || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "auto-emailText",
+              "name": "emailText",
+              "value": "={{$json.body?.emailText || $json.emailText || $json.body?.notification?.text || $json.notification?.text || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "auto-emailHtml",
+              "name": "emailHtml",
+              "value": "={{$json.body?.emailHtml || $json.emailHtml || $json.body?.notification?.html || $json.notification?.html || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "auto-clientEmailSubject",
+              "name": "clientEmailSubject",
+              "value": "={{$json.body?.clientEmailSubject || $json.clientEmailSubject || $json.body?.notification?.clientSubject || $json.notification?.clientSubject || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "auto-clientEmailText",
+              "name": "clientEmailText",
+              "value": "={{$json.body?.clientEmailText || $json.clientEmailText || $json.body?.notification?.clientText || $json.notification?.clientText || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "auto-clientEmailHtml",
+              "name": "clientEmailHtml",
+              "value": "={{$json.body?.clientEmailHtml || $json.clientEmailHtml || $json.body?.notification?.clientHtml || $json.notification?.clientHtml || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "auto-createGoogleMeet",
+              "name": "createGoogleMeet",
+              "value": "={{$json.body?.createGoogleMeet ?? $json.createGoogleMeet ?? true}}",
+              "type": "boolean"
+            },
+            {
+              "id": "auto-preferredMeetStartTime",
+              "name": "preferredMeetStartTime",
+              "value": "={{$json.body?.preferredMeetStartTime || $json.preferredMeetStartTime || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "auto-preferredMeetEndTime",
+              "name": "preferredMeetEndTime",
+              "value": "={{$json.body?.preferredMeetEndTime || $json.preferredMeetEndTime || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "auto-meetSelectionSource",
+              "name": "meetSelectionSource",
+              "value": "={{$json.body?.meetSelectionSource || $json.meetSelectionSource || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "auto-agentWorkingDays",
+              "name": "agentWorkingDays",
+              "value": "={{$json.body?.agentWorkingDays ?? $json.agentWorkingDays ?? $json.body?.agent_working_days ?? $json.agent_working_days ?? $json.body?.agent?.working_days ?? $json.agent?.working_days ?? [1,2,3,4,5]}}",
+              "type": "array"
+            },
+            {
+              "id": "auto-agentWorkingHoursStart",
+              "name": "agentWorkingHoursStart",
+              "value": "={{$json.body?.agentWorkingHoursStart || $json.agentWorkingHoursStart || $json.body?.agent_working_hours_start || $json.agent_working_hours_start || $json.body?.agent?.working_hours_start || $json.agent?.working_hours_start || \"09:00\"}}",
+              "type": "string"
+            },
+            {
+              "id": "auto-agentWorkingHoursEnd",
+              "name": "agentWorkingHoursEnd",
+              "value": "={{$json.body?.agentWorkingHoursEnd || $json.agentWorkingHoursEnd || $json.body?.agent_working_hours_end || $json.agent_working_hours_end || $json.body?.agent?.working_hours_end || $json.agent?.working_hours_end || \"18:00\"}}",
+              "type": "string"
+            },
+            {
+              "id": "auto-agentTimeZone",
+              "name": "agentTimeZone",
+              "value": "={{$json.body?.agentTimeZone || $json.agentTimeZone || $json.body?.agent_timezone || $json.agent_timezone || $json.body?.agent?.timezone || $json.agent?.timezone || $json.body?.timeZone || $json.timeZone || $env.BOOKING_TIMEZONE || \"Africa/Tunis\"}}",
+              "type": "string"
+            },
+            {
+              "id": "auto-clientName",
+              "name": "clientName",
+              "value": "={{$json.body?.clientName || $json.clientName || $json.body?.client_name || $json.client_name || $json.body?.notification?.clientName || $json.notification?.clientName || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "auto-clientPhone",
+              "name": "clientPhone",
+              "value": "={{$json.body?.clientPhone || $json.clientPhone || $json.body?.client_phone || $json.client_phone || $json.body?.notification?.clientPhone || $json.notification?.clientPhone || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "auto-feedbackUrl",
+              "name": "feedbackUrl",
+              "value": "={{$json.body?.feedbackUrl || $json.feedbackUrl || $json.body?.feedback_url || $json.feedback_url || $json.body?.notification?.feedbackUrl || $json.notification?.feedbackUrl || \"\"}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "adf951c9-7490-49f7-9b5a-6eba21227f99",
+      "name": "Set Side Effects Inputs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -160,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { success: true, accepted: true, event: $json.event, appointmentId: $json.appointmentId } }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "f5d435fc-3373-404f-ba84-c3d4b12da397",
+      "name": "Respond Accepted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        64,
+        816
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{$json.calendarId}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "id": "89e97903-9a30-45ce-af05-a404907fd778"
+            },
+            {
+              "leftValue": "={{$json.startTime}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "id": "8865b036-7f82-4366-8f3b-bd643735f559"
+            },
+            {
+              "leftValue": "={{$json.endTime}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "id": "d60069b0-549e-4e36-8466-47ae03242564"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "05f3a5e3-d0b3-45aa-9fc3-512690dd15b7",
+      "name": "Has Calendar Inputs?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        1088
+      ]
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "={{$json.agentEmail}}",
+          "mode": "id"
+        },
+        "start": "={{$json.startTime}}",
+        "end": "={{$json.endTime}}",
+        "additionalFields": {
+          "attendees": [
+            "={{$json.agentEmail ? String($json.agentEmail).trim() : undefined}}",
+            "={{$json.clientEmail ? String($json.clientEmail).trim() : undefined}}"
+          ],
+          "description": "={{$json.description}}",
+          "location": "={{$json.location}}",
+          "sendUpdates": "all",
+          "summary": "={{$json.summary}}"
+        }
+      },
+      "id": "038db285-62f3-4b95-893d-c9bde5540095",
+      "name": "Create Google Calendar Event",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        864,
+        1024
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "dHhMKnVVL0pjK4Cq",
+          "name": "Google Calendar account 2"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    ...$json,\n    success: true,\n    action: 'calendar_skipped',\n    calendarAction: 'skipped',\n    calendarEventId: '',\n    calendarHtmlLink: '',\n    reason: 'Missing calendarId/startTime/endTime'\n  }\n}];"
+      },
+      "id": "222660fd-d08c-4084-ad66-0f9b629d42a1",
+      "name": "Calendar Skipped",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        864,
+        1232
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{$json.agentEmail || $('Set Side Effects Inputs').item.json.agentEmail || ''}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "id": "bed12892-2408-47f2-b67f-39702f953682"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "99acb2e8-d4ef-45ed-9ef7-d44db22a0786",
+      "name": "Has Agent Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2864,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    success: true,\n    action: 'email_skipped',\n    reason: 'Missing agentEmail',\n    input: $json\n  }\n}];"
+      },
+      "id": "7e819567-9692-4787-af8d-67b99d8f6046",
+      "name": "Email Skipped",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3104,
+        1312
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{$json.event}}",
+              "rightValue": "appointment_rescheduled",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "id": "8dcabb27-223e-4606-ac78-6988160bc837"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "20e89ccd-4e42-40db-a4f4-0cc8ced032da",
+      "name": "Is Reschedule Event?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{$json.googleEventId}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "id": "7a611e48-e7f9-4aee-9a42-82470b954cdb"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ba03c2d6-48e9-4287-bf9e-01d07c1de077",
+      "name": "Has Google Event Id?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "={{$json.agentEmail}}",
+          "mode": "id"
+        },
+        "eventId": "={{$json.googleEventId}}",
+        "updateFields": {
+          "description": "={{$json.description}}",
+          "end": "={{$json.endTime}}",
+          "location": "={{$json.location}}",
+          "sendUpdates": "all",
+          "start": "={{$json.startTime}}",
+          "summary": "={{$json.summary}}"
+        }
+      },
+      "id": "927dfe0d-a8b1-4fcb-8d80-6140f44631a2",
+      "name": "Update Google Calendar Event",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        864,
+        576
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "dHhMKnVVL0pjK4Cq",
+          "name": "Google Calendar account 2"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "={{$json.agentEmail}}",
+          "mode": "id"
+        },
+        "start": "={{$json.startTime}}",
+        "end": "={{$json.endTime}}",
+        "additionalFields": {
+          "attendees": [
+            "={{$json.agentEmail ? String($json.agentEmail).trim() : undefined}}",
+            "={{$json.clientEmail ? String($json.clientEmail).trim() : undefined}}"
+          ],
+          "description": "={{$json.description}}",
+          "location": "={{$json.location}}",
+          "sendUpdates": "all",
+          "summary": "={{$json.summary}}"
+        }
+      },
+      "id": "bc82b1ec-ebb8-4f4a-a87e-babe3762d5c0",
+      "name": "Create Google Calendar Event - Fallback Reschedule",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        864,
+        768
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "dHhMKnVVL0pjK4Cq",
+          "name": "Google Calendar account 2"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1d118202-2d8c-4270-a448-9c7c6a2f8d9e",
+              "name": "calendarAction",
+              "value": "create",
+              "type": "string"
+            },
+            {
+              "id": "daec9d3c-68ec-430e-a039-d9bf786c338e",
+              "name": "calendarEventId",
+              "value": "={{$json.id || $json.eventId || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "42a7936a-942e-4650-8f33-29b1b19437e4",
+              "name": "calendarHtmlLink",
+              "value": "={{$json.htmlLink || ''}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "10d3b0bd-c821-4eea-8ff4-652f150c0298",
+      "name": "Set Calendar Result - Created",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1056,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3cf20a0d-3026-4d88-84c6-b8e61c1cf932",
+              "name": "calendarAction",
+              "value": "update",
+              "type": "string"
+            },
+            {
+              "id": "62e1d42b-0f83-4df5-b929-a65078575cf9",
+              "name": "calendarEventId",
+              "value": "={{$json.id || $json.eventId || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "e22e845e-4575-45c5-8303-580e36283d8a",
+              "name": "calendarHtmlLink",
+              "value": "={{$json.htmlLink || ''}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a1164ee8-d152-4bb7-9637-f18c03e0e933",
+      "name": "Set Calendar Result - Updated",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1072,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "552d4732-90ae-432f-853b-06f84c175090",
+              "name": "calendarAction",
+              "value": "fallback_create",
+              "type": "string"
+            },
+            {
+              "id": "625b474d-8875-416f-8e04-8475e6a402d0",
+              "name": "calendarEventId",
+              "value": "={{$json.id || $json.eventId || ''}}",
+              "type": "string"
+            },
+            {
+              "id": "ef428eee-df49-49a4-8233-0c9dcd4cb159",
+              "name": "calendarHtmlLink",
+              "value": "={{$json.htmlLink || ''}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "59bb8192-abbd-4d8f-a883-fd4c55dff8dc",
+      "name": "Set Calendar Result - Fallback Created",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1056,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{$env.N8N_FROM_EMAIL || \"contact.hestiaestates@gmail.com\"}}",
+        "toEmail": "={{$json.agentEmail || $json.agent_email || $(\"Set Side Effects Inputs\").item.json.agentEmail || $(\"Set Side Effects Inputs\").item.json.agent_email || \"\"}}",
+        "subject": "={{$json.emailSubject || $('Set Side Effects Inputs').item.json.emailSubject || \"Notification rendez-vous\"}}",
+        "html": "={{(() => {\n  const safeNode = (name) => {\n    try { return $(name).item.json || {}; } catch (error) { return {}; }\n  };\n\n  const flow = {\n    ...safeNode(\"Set Side Effects Inputs\"),\n    ...safeNode(\"Set Calendar Result - Created\"),\n    ...safeNode(\"Set Calendar Result - Updated\"),\n    ...safeNode(\"Set Calendar Result - Fallback Created\"),\n    ...safeNode(\"Set Google Meet Result\"),\n    ...safeNode(\"Set Google Meet Result - No Slot\"),\n    ...(($json && $json.data) || {}),\n    ...($json || {}),\n  };\n\n  const pick = (...values) => {\n    for (const value of values) {\n      const normalized = String(value ?? '').trim();\n      if (normalized) return normalized;\n    }\n    return '';\n  };\n\n  const escapeHtml = (value) => String(value || '')\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;')\n    .replace(/'/g, '&#39;');\n\n  const displayTimeZone = pick(flow.agentTimeZone, flow.agent_timezone, flow.timeZone, flow.time_zone, 'Africa/Tunis');\n\n  const formatDate = (value) => {\n    const date = new Date(value || '');\n    if (Number.isNaN(date.getTime())) return '-';\n    return date.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', timeZone: displayTimeZone });\n  };\n\n  const formatTime = (value) => {\n    const date = new Date(value || '');\n    if (Number.isNaN(date.getTime())) return '--:--';\n    return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: displayTimeZone });\n  };\n\n  const parseMeetCodeFromLink = (value) => {\n    const text = String(value || '').toLowerCase();\n    const marker = 'meet.google.com/';\n    const markerIndex = text.indexOf(marker);\n    if (markerIndex < 0) return '';\n    const after = text.slice(markerIndex + marker.length);\n    const stopChars = ['/', '?', '#'];\n    let endIndex = after.length;\n    for (const ch of stopChars) {\n      const idx = after.indexOf(ch);\n      if (idx >= 0 && idx < endIndex) endIndex = idx;\n    }\n    const candidate = after.slice(0, endIndex).trim();\n    return /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/i.test(candidate) ? candidate.toLowerCase() : '';\n  };\n\n  const normalizeMeetCode = (value) => {\n    const raw = String(value || '').trim().toLowerCase();\n    return /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(raw) ? raw : '';\n  };\n\n  const buildCalendarLink = (eventId, calendarId) => {\n    const safeEventId = String(eventId || '').trim();\n    const safeCalendarId = String(calendarId || '').trim();\n    if (!safeEventId || !safeCalendarId) return '';\n    const token = Buffer.from(safeEventId + ' ' + safeCalendarId, 'utf8').toString('base64').replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');\n    return 'https://www.google.com/calendar/event?eid=' + token;\n  };\n\n  const startRaw = pick(flow.startTime, flow.start_time);\n  const endRaw = pick(flow.endTime, flow.end_time);\n\n  const calendarId = pick(flow.calendarId, flow.calendar_id, 'primary');\n  const calendarEventId = pick(flow.calendarEventId, flow.calendar_event_id, flow.googleEventId, flow.google_event_id);\n  const calendarLinkRaw = pick(flow.calendarLink, flow.calendar_link, flow.calendarHtmlLink, flow.htmlLink);\n  const calendarLink = calendarLinkRaw || buildCalendarLink(calendarEventId, calendarId);\n\n  const meetLinkRaw = pick(flow.meetLink, flow.meet_link, flow.hangoutLink);\n  const meetCodeFromLink = parseMeetCodeFromLink(meetLinkRaw);\n  const meetCode = normalizeMeetCode(pick(flow.meetCode, flow.meet_code, meetCodeFromLink));\n  const meetLink = meetLinkRaw || (meetCode ? ('https://meet.google.com/' + meetCode) : '');\n\n  const propertyTitle = pick(flow.propertyTitle, flow.property_title, flow.summary, 'Property');\n  const propertyAddress = pick(flow.location, flow.propertyAddress, flow.property_address, '-') || '-';\n  const mapLink = propertyAddress && propertyAddress !== '-' ? ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(propertyAddress)) : '';\n\n  const clientName = pick(\n    flow.clientName,\n    flow.client_name,\n    [pick(flow.clientFirstName, flow.client_first_name), pick(flow.clientLastName, flow.client_last_name)].filter(Boolean).join(' ')\n  ) || 'Not provided';\n  const clientEmail = pick(flow.clientEmail, flow.client_email) || 'Not provided';\n  const clientPhone = pick(flow.clientPhone, flow.client_phone) || 'Not provided';\n\n  const scheduleDate = formatDate(startRaw);\n  const scheduleStart = formatTime(startRaw);\n  const scheduleEnd = endRaw ? formatTime(endRaw) : '--:--';\n\n  const meetLinkRow = meetLink\n    ? '<a href=\"' + escapeHtml(meetLink) + '\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#2f6b3b;text-decoration:underline;\">Open Google Meet</a>'\n    : 'Not available';\n\n  const calendarLinkRow = calendarLink\n    ? '<a href=\"' + escapeHtml(calendarLink) + '\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#2f6b3b;text-decoration:underline;\">Open in Google Calendar</a>'\n    : 'Not available';\n\n  const mapLinkRow = mapLink\n    ? '<a href=\"' + escapeHtml(mapLink) + '\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#2f6b3b;text-decoration:underline;\">Open in Google Maps</a>'\n    : 'Not available';\n\n  return '<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin:0;padding:0;background:#f7f3ec;\">' +\n    '<tr><td align=\"center\" style=\"padding:28px 14px;\">' +\n      '<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"max-width:680px;background:#ffffff;border:1px solid #d8c6a5;border-radius:20px;overflow:hidden;\">' +\n        '<tr><td style=\"padding:0;\">' +\n          '<div style=\"background:radial-gradient(circle at top left, rgba(85,107,87,0.22), transparent 60%), radial-gradient(circle at 85% 10%, rgba(184,111,82,0.20), transparent 56%), #f7f3ec; padding:24px 26px; border-bottom:1px solid #d8c6a5;\">' +\n            '<div style=\"display:inline-block;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#6a645b;padding:6px 12px;border:1px solid #d8c6a5;border-radius:999px;background:#ffffff;\">Hestia Estate</div>' +\n            '<h1 style=\"margin:14px 0 0 0;font-family:Georgia,Times New Roman,serif;font-size:30px;line-height:1.15;color:#2b2a28;font-weight:700;\">A new visit has been scheduled</h1>' +\n            '<p style=\"margin:10px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#6a645b;\">Please review client contact details and join the meeting 5 minutes before start.</p>' +\n          '</div>' +\n        '</td></tr>' +\n        '<tr><td style=\"padding:24px 26px;\">' +\n          '<div style=\"display:inline-block;padding:6px 12px;border-radius:999px;background:#fff5e8;color:#9a5b25;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;\">Scheduled</div>' +\n          '<div style=\"margin-top:14px;border:1px solid #d8c6a5;background:linear-gradient(135deg, rgba(85,107,87,0.08), rgba(184,111,82,0.08));border-radius:14px;padding:14px 16px;\">' +\n            '<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Scheduled Date:</strong> ' + escapeHtml(scheduleDate) + '</div>' +\n            '<div style=\"margin-top:6px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Scheduled Time:</strong> ' + escapeHtml(scheduleStart + ' - ' + scheduleEnd) + '</div>' +\n          '</div>' +\n          '<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin-top:14px;\">' +\n            '<tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Property:</strong> ' + escapeHtml(propertyTitle) + '</td></tr>' +\n            '<tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Address:</strong> ' + escapeHtml(propertyAddress) + '</td></tr>' +\n            '<tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Client:</strong> ' + escapeHtml(clientName) + '</td></tr>' +\n            '<tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Client Email:</strong> ' + (clientEmail !== 'Not provided' ? '<a href=\"mailto:' + escapeHtml(clientEmail) + '\" style=\"color:#2f6b3b;text-decoration:underline;\">' + escapeHtml(clientEmail) + '</a>' : 'Not provided') + '</td></tr>' +\n            '<tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Client Phone:</strong> ' + escapeHtml(clientPhone) + '</td></tr>' +\n            '<tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Start:</strong> ' + escapeHtml(scheduleDate) + ' at ' + escapeHtml(scheduleStart) + '</td></tr>' +\n            '<tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">End:</strong> ' + escapeHtml(scheduleDate) + ' at ' + escapeHtml(scheduleEnd) + '</td></tr>' +\n          '</table>' +\n          '<div style=\"margin-top:14px;border:1px solid #d8c6a5;background:linear-gradient(135deg, rgba(85,107,87,0.08), rgba(184,111,82,0.08));border-radius:14px;padding:14px 16px;\">' +\n            '<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#6a645b;margin-bottom:6px;\">Visit Details & Links</div>' +\n            '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Meet Link:</strong> ' + meetLinkRow + '</div>' +\n            '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Meet Code:</strong> ' + escapeHtml(meetCode || 'Not available') + '</div>' +\n            '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Calendar:</strong> ' + calendarLinkRow + '</div>' +\n            '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Property Map:</strong> ' + mapLinkRow + '</div>' +\n          '</div>' +\n          '<div style=\"margin-top:20px;padding-top:14px;border-top:1px solid #efe4d2;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6a645b;\">Hestia Estate - Premium Real Estate Experience</div>' +\n        '</td></tr>' +\n      '</table>' +\n    '</td></tr>' +\n  '</table>';\n})()}}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "25667e87-8c0e-4143-9c27-d2260a9d3f68",
+      "name": "Send Agent Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "position": [
+        3104,
+        1152
+      ],
+      "webhookId": "4c5e1f46-50a0-4244-aefc-25a08825e236",
+      "credentials": {
+        "smtp": {
+          "id": "d8S2EfX9emxIuxqQ",
+          "name": "SMTP account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{$json.clientEmail || $('Set Side Effects Inputs').item.json.clientEmail || ''}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "id": "if-client-email-not-empty"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "cb6b510a-699c-4f85-a94c-626e67bf91a0",
+      "name": "Has Client Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3328,
+        1232
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{$env.N8N_FROM_EMAIL || \"contact.hestiaestates@gmail.com\"}}",
+        "toEmail": "={{$json.clientEmail || $json.client_email || $(\"Set Side Effects Inputs\").item.json.clientEmail || $(\"Set Side Effects Inputs\").item.json.client_email || \"\"}}",
+        "subject": "={{$json.clientEmailSubject || $('Set Side Effects Inputs').item.json.clientEmailSubject || \"Update rendez-vous\"}}",
+        "html": "={{(() => {\n  const safeNode = (name) => {\n    try { return $(name).item.json || {}; } catch (error) { return {}; }\n  };\n\n  const flow = {\n    ...safeNode(\"Set Side Effects Inputs\"),\n    ...safeNode(\"Set Calendar Result - Created\"),\n    ...safeNode(\"Set Calendar Result - Updated\"),\n    ...safeNode(\"Set Calendar Result - Fallback Created\"),\n    ...safeNode(\"Set Google Meet Result\"),\n    ...safeNode(\"Set Google Meet Result - No Slot\"),\n    ...(($json && $json.data) || {}),\n    ...($json || {}),\n  };\n\n  const pick = (...values) => {\n    for (const value of values) {\n      const normalized = String(value ?? '').trim();\n      if (normalized) return normalized;\n    }\n    return '';\n  };\n\n  const escapeHtml = (value) => String(value || '')\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;')\n    .replace(/'/g, '&#39;');\n\n  const displayTimeZone = pick(flow.agentTimeZone, flow.agent_timezone, flow.timeZone, flow.time_zone, 'Africa/Tunis');\n\n  const formatDate = (value) => {\n    const date = new Date(value || '');\n    if (Number.isNaN(date.getTime())) return '-';\n    return date.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', timeZone: displayTimeZone });\n  };\n\n  const formatTime = (value) => {\n    const date = new Date(value || '');\n    if (Number.isNaN(date.getTime())) return '--:--';\n    return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: displayTimeZone });\n  };\n\n  const parseMeetCodeFromLink = (value) => {\n    const text = String(value || '').toLowerCase();\n    const marker = 'meet.google.com/';\n    const markerIndex = text.indexOf(marker);\n    if (markerIndex < 0) return '';\n    const after = text.slice(markerIndex + marker.length);\n    const stopChars = ['/', '?', '#'];\n    let endIndex = after.length;\n    for (const ch of stopChars) {\n      const idx = after.indexOf(ch);\n      if (idx >= 0 && idx < endIndex) endIndex = idx;\n    }\n    const candidate = after.slice(0, endIndex).trim();\n    return /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/i.test(candidate) ? candidate.toLowerCase() : '';\n  };\n\n  const normalizeMeetCode = (value) => {\n    const raw = String(value || '').trim().toLowerCase();\n    return /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(raw) ? raw : '';\n  };\n\n  const buildCalendarLink = (eventId, calendarId) => {\n    const safeEventId = String(eventId || '').trim();\n    const safeCalendarId = String(calendarId || '').trim();\n    if (!safeEventId || !safeCalendarId) return '';\n    const token = Buffer.from(safeEventId + ' ' + safeCalendarId, 'utf8').toString('base64').replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');\n    return 'https://www.google.com/calendar/event?eid=' + token;\n  };\n\n  const startRaw = pick(flow.startTime, flow.start_time);\n  const endRaw = pick(flow.endTime, flow.end_time);\n\n  const calendarId = pick(flow.calendarId, flow.calendar_id, 'primary');\n  const calendarEventId = pick(flow.calendarEventId, flow.calendar_event_id, flow.googleEventId, flow.google_event_id);\n  const calendarLinkRaw = pick(flow.calendarLink, flow.calendar_link, flow.calendarHtmlLink, flow.htmlLink);\n  const calendarLink = calendarLinkRaw || buildCalendarLink(calendarEventId, calendarId);\n\n  const meetLinkRaw = pick(flow.meetLink, flow.meet_link, flow.hangoutLink);\n  const meetCodeFromLink = parseMeetCodeFromLink(meetLinkRaw);\n  const meetCode = normalizeMeetCode(pick(flow.meetCode, flow.meet_code, meetCodeFromLink));\n  const meetLink = meetLinkRaw || (meetCode ? ('https://meet.google.com/' + meetCode) : '');\n\n  const propertyTitle = pick(flow.propertyTitle, flow.property_title, flow.summary, 'Property');\n  const propertyAddress = pick(flow.location, flow.propertyAddress, flow.property_address, '-') || '-';\n  const mapLink = propertyAddress && propertyAddress !== '-' ? ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(propertyAddress)) : '';\n  const feedbackUrl = pick(flow.feedbackUrl, flow.feedback_url);\n\n  const scheduleDate = formatDate(startRaw);\n  const scheduleStart = formatTime(startRaw);\n  const scheduleEnd = endRaw ? formatTime(endRaw) : '--:--';\n\n  const meetLinkRow = meetLink\n    ? '<a href=\"' + escapeHtml(meetLink) + '\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#2f6b3b;text-decoration:underline;\">Open Google Meet</a>'\n    : 'Not available';\n\n  const calendarLinkRow = calendarLink\n    ? '<a href=\"' + escapeHtml(calendarLink) + '\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#2f6b3b;text-decoration:underline;\">Open in Google Calendar</a>'\n    : 'Not available';\n\n  const mapLinkRow = mapLink\n    ? '<a href=\"' + escapeHtml(mapLink) + '\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#2f6b3b;text-decoration:underline;\">Open in Google Maps</a>'\n    : 'Not available';\n\n  return '<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin:0;padding:0;background:#f7f3ec;\">' +\n    '<tr><td align=\"center\" style=\"padding:28px 14px;\">' +\n      '<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"max-width:680px;background:#ffffff;border:1px solid #d8c6a5;border-radius:20px;overflow:hidden;\">' +\n        '<tr><td style=\"padding:0;\">' +\n          '<div style=\"background:radial-gradient(circle at top left, rgba(85,107,87,0.22), transparent 60%), radial-gradient(circle at 85% 10%, rgba(184,111,82,0.20), transparent 56%), #f7f3ec; padding:24px 26px; border-bottom:1px solid #d8c6a5;\">' +\n            '<div style=\"display:inline-block;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#6a645b;padding:6px 12px;border:1px solid #d8c6a5;border-radius:999px;background:#ffffff;\">Hestia Estate</div>' +\n            '<h1 style=\"margin:14px 0 0 0;font-family:Georgia,Times New Roman,serif;font-size:30px;line-height:1.15;color:#2b2a28;font-weight:700;\">Your visit is confirmed</h1>' +\n            '<p style=\"margin:10px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#6a645b;\">Need to change this visit? Reply to this email or use the client portal to reschedule.</p>' +\n          '</div>' +\n        '</td></tr>' +\n        '<tr><td style=\"padding:24px 26px;\">' +\n          '<div style=\"display:inline-block;padding:6px 12px;border-radius:999px;background:#fff5e8;color:#9a5b25;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;\">Scheduled</div>' +\n          '<div style=\"margin-top:14px;border:1px solid #d8c6a5;background:linear-gradient(135deg, rgba(85,107,87,0.08), rgba(184,111,82,0.08));border-radius:14px;padding:14px 16px;\">' +\n            '<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Scheduled Date:</strong> ' + escapeHtml(scheduleDate) + '</div>' +\n            '<div style=\"margin-top:6px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Scheduled Time:</strong> ' + escapeHtml(scheduleStart + ' - ' + scheduleEnd) + '</div>' +\n          '</div>' +\n          '<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin-top:14px;\">' +\n            '<tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Property:</strong> ' + escapeHtml(propertyTitle) + '</td></tr>' +\n            '<tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Address:</strong> ' + escapeHtml(propertyAddress) + '</td></tr>' +\n            '<tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Start:</strong> ' + escapeHtml(scheduleDate) + ' at ' + escapeHtml(scheduleStart) + '</td></tr>' +\n            '<tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">End:</strong> ' + escapeHtml(scheduleDate) + ' at ' + escapeHtml(scheduleEnd) + '</td></tr>' +\n          '</table>' +\n          '<div style=\"margin-top:14px;border:1px solid #d8c6a5;background:linear-gradient(135deg, rgba(85,107,87,0.08), rgba(184,111,82,0.08));border-radius:14px;padding:14px 16px;\">' +\n            '<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#6a645b;margin-bottom:6px;\">Visit Details & Links</div>' +\n            '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Meet Link:</strong> ' + meetLinkRow + '</div>' +\n            '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Meet Code:</strong> ' + escapeHtml(meetCode || 'Not available') + '</div>' +\n            '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Calendar:</strong> ' + calendarLinkRow + '</div>' +\n            '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Property Map:</strong> ' + mapLinkRow + '</div>' +\n          '</div>' +\n          '<div style=\"margin-top:18px;border:1px solid #d8c6a5;background:linear-gradient(135deg, rgba(85,107,87,0.08), rgba(184,111,82,0.08));border-radius:14px;padding:14px 16px;\">' +\n            '<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#6a645b;margin-bottom:8px;\">Feedback Zone</div>' +\n            '<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#5e5b56;\">After your visit, please share your feedback about the property and the agent.</div>' +\n            (feedbackUrl ? '<div style=\"margin-top:10px;\"><a href=\"' + escapeHtml(feedbackUrl) + '\" style=\"display:inline-block;padding:10px 14px;border-radius:10px;background:#2f6b3b;color:#ffffff;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;\">Open Feedback Zone</a></div>' : '') +\n          '</div>' +\n          '<div style=\"margin-top:20px;padding-top:14px;border-top:1px solid #efe4d2;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6a645b;\">Hestia Estate - Premium Real Estate Experience</div>' +\n        '</td></tr>' +\n      '</table>' +\n    '</td></tr>' +\n  '</table>';\n})()}}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "7ef55b18-acb0-4119-a07d-45ef412ef6b2",
+      "name": "Send Client Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "position": [
+        3520,
+        1136
+      ],
+      "webhookId": "ed9b32a4-bbe1-4d50-a711-887235632420",
+      "credentials": {
+        "smtp": {
+          "id": "d8S2EfX9emxIuxqQ",
+          "name": "SMTP account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    success: true,\n    action: \"client_email_skipped\",\n    reason: \"Missing clientEmail\",\n    input: $json\n  }\n}];"
+      },
+      "id": "f20796bf-071b-4652-955e-e5d56032b0b3",
+      "name": "Client Email Skipped",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3536,
+        1296
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{$json.event}}",
+              "rightValue": "appointment_cancelled",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "id": "if-event-cancelled"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d4cf6aeb-3329-4cc6-9484-715555bf9dd0",
+      "name": "Is Cancel Event?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{$json.googleEventId}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "id": "if-cancel-has-google-event-id"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5a7322fb-3546-4976-b118-d0c7c78d4026",
+      "name": "Has Google Event Id? (Cancel)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "={{$json.agentEmail}}",
+          "mode": "id"
+        },
+        "eventId": "={{$json.googleEventId}}",
+        "options": {
+          "sendUpdates": "all"
+        }
+      },
+      "id": "592a3a97-24c4-41f8-9afc-53f1498d09a4",
+      "name": "Delete Google Calendar Event",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        1360,
+        352
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "dHhMKnVVL0pjK4Cq",
+          "name": "Google Calendar account 2"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "calendar-action-deleted",
+              "name": "calendarAction",
+              "value": "delete",
+              "type": "string"
+            },
+            {
+              "id": "calendar-event-id-deleted",
+              "name": "calendarEventId",
+              "value": "={{$json.googleEventId || $json.id || $json.eventId || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "calendar-html-link-deleted",
+              "name": "calendarHtmlLink",
+              "value": "={{$json.htmlLink || \"\"}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a7b5b354-a178-437c-acb5-0db7e2a9614a",
+      "name": "Set Calendar Result - Deleted",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2576,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 15,
+              "unit": "minutes"
+            }
+          ]
+        }
+      },
+      "id": "4683e089-637a-4566-a433-4358d9f8fc67",
+      "name": "Cron (every 15 min)",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        1520
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.PFE_API_BASE_URL + \"/api/integrations/n8n/reminders/due-24h\"}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-integration-key",
+              "value": "={{$env.N8N_INTEGRATION_KEY}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e227e691-eb71-4fa3-8aee-74a12d8d6881",
+      "name": "API Find Due 24h",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "position": [
+        -96,
+        1440
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = Array.isArray($json?.data) ? $json.data : [];\nreturn rows.map((row) => ({ json: row }));"
+      },
+      "id": "869cedb4-e10e-4946-bf86-ec0f54e782ad",
+      "name": "Unpack Due 24h Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        1440
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "6cc45071-8e08-4aa9-aaba-1a126393e75f",
+      "name": "Loop (1 by 1)",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        352,
+        1440
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{$env.N8N_FROM_EMAIL || \"contact.hestiaestates@gmail.com\"}}",
+        "toEmail": "={{$json.agent_email || $json.agentEmail || \"\"}}",
+        "subject": "=Hestia Estate | Reminder 24h - Upcoming visit",
+        "html": "={{(() => {\n  const escapeHtml = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;');\n  const pick = (...values) => {\n    for (const value of values) {\n      const normalized = String(value ?? '').trim();\n      if (normalized) return normalized;\n    }\n    return '';\n  };\n  const source = (() => {\n    try { return $('Loop (1 by 1)').item.json || {}; } catch (e) { return {}; }\n  })();\n\n  const startRaw = pick($json.start_time, $json.startTime, source.start_time, source.startTime);\n  const endRaw = pick($json.end_time, $json.endTime, source.end_time, source.endTime);\n  const propertyTitle = pick($json.property_title, source.property_title, 'Property') || 'Property';\n  const propertyAddress = pick($json.property_address, source.property_address, source.location, '-') || '-';\n  const clientName = pick($json.client_name, source.client_name, 'Client') || 'Client';\n  const clientEmail = pick($json.client_email, source.client_email);\n  const clientPhone = pick($json.client_phone, source.client_phone, 'Not provided') || 'Not provided';\n  const feedbackUrl = pick($json.feedback_url, source.feedback_url);\n\n  const googleEventId = pick($json.google_event_id, $json.googleEventId, source.google_event_id, source.googleEventId);\n  const calendarId = pick($json.calendar_id, $json.calendarId, source.calendar_id, source.calendarId, 'primary');\n  const directCalendarLink = pick($json.calendar_link, $json.calendarHtmlLink, source.calendar_link, source.calendarHtmlLink, $json.htmlLink, source.htmlLink);\n\n  const extractMeetCodeFromLink = (value) => {\n    const text = String(value || '').toLowerCase();\n    const marker = 'meet.google.com/';\n    const markerIndex = text.indexOf(marker);\n    if (markerIndex < 0) return '';\n    const after = text.slice(markerIndex + marker.length);\n    const stopChars = ['/', '?', '#'];\n    let endIndex = after.length;\n    for (const ch of stopChars) {\n      const idx = after.indexOf(ch);\n      if (idx >= 0 && idx < endIndex) endIndex = idx;\n    }\n    const candidate = after.slice(0, endIndex).trim();\n    return /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/i.test(candidate) ? candidate.toLowerCase() : '';\n  };\n\n  const normalizeMeetCode = (value) => {\n    const raw = String(value || '').trim().toLowerCase();\n    return /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(raw) ? raw : '';\n  };\n\n  const meetLinkRaw = pick($json.meet_link, $json.meetLink, source.meet_link, source.meetLink, $json.hangoutLink, source.hangoutLink);\n  const meetCode = normalizeMeetCode(pick($json.meet_code, $json.meetCode, source.meet_code, source.meetCode, extractMeetCodeFromLink(meetLinkRaw)));\n  const meetLink = meetLinkRaw || (meetCode ? ('https://meet.google.com/' + meetCode) : '');\n\n  const buildCalendarLink = (eventId, calId) => {\n    const safeEventId = String(eventId || '').trim();\n    const safeCalendarId = String(calId || '').trim();\n    if (!safeEventId || !safeCalendarId) return '';\n    const token = Buffer.from(safeEventId + ' ' + safeCalendarId, 'utf8')\n      .toString('base64')\n      .split('+').join('-')\n      .split('/').join('_')\n      .replace(/=+$/g, '');\n    return 'https://www.google.com/calendar/event?eid=' + token;\n  };\n\n  const calendarLink = directCalendarLink || buildCalendarLink(googleEventId, calendarId);\n  const mapLink = propertyAddress && propertyAddress !== '-'\n    ? ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(propertyAddress))\n    : '';\n\n  const formatDate = (value) => {\n    const date = new Date(value || '');\n    if (Number.isNaN(date.getTime())) return '-';\n    return date.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });\n  };\n  const formatTime = (value) => {\n    const date = new Date(value || '');\n    if (Number.isNaN(date.getTime())) return '--:--';\n    return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });\n  };\n\n  const scheduleDate = formatDate(startRaw);\n  const scheduleStart = formatTime(startRaw);\n  const scheduleEnd = endRaw ? formatTime(endRaw) : '--:--';\n  const headline = 'Upcoming visit reminder';\n  const intro = 'This visit starts in 24 hours.';\n  const badgeText = 'Reminder 24h';\n\n  const meetLinkRow = meetLink\n    ? `<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Meet Link:</strong> <a href=\"${escapeHtml(meetLink)}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#2f6b3b;text-decoration:underline;\">Open Google Meet</a></div>`\n    : '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Meet Link:</strong> Check your Google Calendar invitation.</div>';\n  const meetCodeRow = `<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Meet Code:</strong> ${escapeHtml(meetCode || '-')}</div>`;\n  const calendarLinkRow = calendarLink\n    ? `<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Calendar:</strong> <a href=\"${escapeHtml(calendarLink)}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#2f6b3b;text-decoration:underline;\">Open in Google Calendar</a></div>`\n    : '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Calendar:</strong> Not available</div>';\n  const mapLinkRow = mapLink\n    ? `<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Property Map:</strong> <a href=\"${escapeHtml(mapLink)}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#2f6b3b;text-decoration:underline;\">Open in Google Maps</a></div>`\n    : '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Property Map:</strong> Not available</div>';\n\n  return `\n    <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin:0;padding:0;background:#f7f3ec;\">\n      <tr><td align=\"center\" style=\"padding:28px 14px;\">\n        <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"max-width:680px;background:#ffffff;border:1px solid #d8c6a5;border-radius:20px;overflow:hidden;\">\n          <tr><td style=\"padding:0;\">\n            <div style=\"background:radial-gradient(circle at top left, rgba(85,107,87,0.22), transparent 60%), radial-gradient(circle at 85% 10%, rgba(184,111,82,0.20), transparent 56%), #f7f3ec; padding:24px 26px; border-bottom:1px solid #d8c6a5;\">\n              <div style=\"display:inline-block;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#6a645b;padding:6px 12px;border:1px solid #d8c6a5;border-radius:999px;background:#ffffff;\">Hestia Estate</div>\n              <h1 style=\"margin:14px 0 0 0;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.15;color:#2b2a28;font-weight:700;\">${escapeHtml(headline)}</h1>\n              <p style=\"margin:10px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#6a645b;\">${escapeHtml(intro)}</p>\n            </div>\n          </td></tr>\n          <tr><td style=\"padding:24px 26px;\">\n            <div style=\"display:inline-block;padding:6px 12px;border-radius:999px;background:#fff5e8;color:#9a5b25;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;\">${escapeHtml(badgeText)}</div>\n            <div style=\"margin-top:14px;border:1px solid #d8c6a5;background:linear-gradient(135deg, rgba(85,107,87,0.08), rgba(184,111,82,0.08));border-radius:14px;padding:14px 16px;\">\n              <div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Scheduled Date:</strong> ${escapeHtml(scheduleDate)}</div>\n              <div style=\"margin-top:6px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Scheduled Time:</strong> ${escapeHtml(scheduleStart)} - ${escapeHtml(scheduleEnd)}</div>\n            </div>\n            <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin-top:14px;\">\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Property:</strong> ${escapeHtml(propertyTitle)}</td></tr>\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Address:</strong> ${escapeHtml(propertyAddress)}</td></tr>\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Client:</strong> ${escapeHtml(clientName)}</td></tr>\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Client Email:</strong> ${clientEmail ? `<a href=\"mailto:${escapeHtml(clientEmail)}\" style=\"color:#2f6b3b;text-decoration:underline;\">${escapeHtml(clientEmail)}</a>` : '-'}</td></tr>\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Client Phone:</strong> ${escapeHtml(clientPhone)}</td></tr>\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Start:</strong> ${escapeHtml(scheduleDate)} at ${escapeHtml(scheduleStart)}</td></tr>\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">End:</strong> ${escapeHtml(scheduleDate)} at ${escapeHtml(scheduleEnd)}</td></tr>\n            </table>\n            <div style=\"margin-top:14px;border:1px solid #d8c6a5;background:linear-gradient(135deg, rgba(85,107,87,0.08), rgba(184,111,82,0.08));border-radius:14px;padding:14px 16px;\">\n              <div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#6a645b;margin-bottom:6px;\">Visit Links</div>\n              ${meetLinkRow}\n              ${meetCodeRow}\n              ${calendarLinkRow}\n              ${mapLinkRow}\n            </div>\n            <div style=\"margin-top:20px;padding-top:14px;border-top:1px solid #efe4d2;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6a645b;\">Hestia Estate - Premium Real Estate Experience</div>\n          </td></tr>\n        </table>\n      </td></tr>\n    </table>\n  `;\n})()}}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "592fc255-eab5-407e-9273-a0d9b1268223",
+      "name": "Send Agent Reminder Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "position": [
+        592,
+        1456
+      ],
+      "webhookId": "58af3adb-8f3a-427f-95db-fc26c2e0ee8f",
+      "credentials": {
+        "smtp": {
+          "id": "d8S2EfX9emxIuxqQ",
+          "name": "SMTP account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{$env.N8N_FROM_EMAIL || \"contact.hestiaestates@gmail.com\"}}",
+        "toEmail": "={{$json.client_email || $json.clientEmail || $('Loop (1 by 1)').item.json.client_email || ''}}",
+        "subject": "=Hestia Estate | Reminder 24h - Your visit",
+        "html": "={{(() => {\n  const escapeHtml = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;');\n  const pick = (...values) => {\n    for (const value of values) {\n      const normalized = String(value ?? '').trim();\n      if (normalized) return normalized;\n    }\n    return '';\n  };\n  const source = (() => {\n    try { return $('Loop (1 by 1)').item.json || {}; } catch (e) { return {}; }\n  })();\n\n  const startRaw = pick($json.start_time, $json.startTime, source.start_time, source.startTime);\n  const endRaw = pick($json.end_time, $json.endTime, source.end_time, source.endTime);\n  const propertyTitle = pick($json.property_title, source.property_title, 'Property') || 'Property';\n  const propertyAddress = pick($json.property_address, source.property_address, source.location, '-') || '-';\n  const clientName = pick($json.client_name, source.client_name, 'Client') || 'Client';\n  const clientEmail = pick($json.client_email, source.client_email);\n  const clientPhone = pick($json.client_phone, source.client_phone, 'Not provided') || 'Not provided';\n  const feedbackUrl = pick($json.feedback_url, source.feedback_url);\n\n  const googleEventId = pick($json.google_event_id, $json.googleEventId, source.google_event_id, source.googleEventId);\n  const calendarId = pick($json.calendar_id, $json.calendarId, source.calendar_id, source.calendarId, 'primary');\n  const directCalendarLink = pick($json.calendar_link, $json.calendarHtmlLink, source.calendar_link, source.calendarHtmlLink, $json.htmlLink, source.htmlLink);\n\n  const extractMeetCodeFromLink = (value) => {\n    const text = String(value || '').toLowerCase();\n    const marker = 'meet.google.com/';\n    const markerIndex = text.indexOf(marker);\n    if (markerIndex < 0) return '';\n    const after = text.slice(markerIndex + marker.length);\n    const stopChars = ['/', '?', '#'];\n    let endIndex = after.length;\n    for (const ch of stopChars) {\n      const idx = after.indexOf(ch);\n      if (idx >= 0 && idx < endIndex) endIndex = idx;\n    }\n    const candidate = after.slice(0, endIndex).trim();\n    return /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/i.test(candidate) ? candidate.toLowerCase() : '';\n  };\n\n  const normalizeMeetCode = (value) => {\n    const raw = String(value || '').trim().toLowerCase();\n    return /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(raw) ? raw : '';\n  };\n\n  const meetLinkRaw = pick($json.meet_link, $json.meetLink, source.meet_link, source.meetLink, $json.hangoutLink, source.hangoutLink);\n  const meetCode = normalizeMeetCode(pick($json.meet_code, $json.meetCode, source.meet_code, source.meetCode, extractMeetCodeFromLink(meetLinkRaw)));\n  const meetLink = meetLinkRaw || (meetCode ? ('https://meet.google.com/' + meetCode) : '');\n\n  const buildCalendarLink = (eventId, calId) => {\n    const safeEventId = String(eventId || '').trim();\n    const safeCalendarId = String(calId || '').trim();\n    if (!safeEventId || !safeCalendarId) return '';\n    const token = Buffer.from(safeEventId + ' ' + safeCalendarId, 'utf8')\n      .toString('base64')\n      .split('+').join('-')\n      .split('/').join('_')\n      .replace(/=+$/g, '');\n    return 'https://www.google.com/calendar/event?eid=' + token;\n  };\n\n  const calendarLink = directCalendarLink || buildCalendarLink(googleEventId, calendarId);\n  const mapLink = propertyAddress && propertyAddress !== '-'\n    ? ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(propertyAddress))\n    : '';\n\n  const formatDate = (value) => {\n    const date = new Date(value || '');\n    if (Number.isNaN(date.getTime())) return '-';\n    return date.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });\n  };\n  const formatTime = (value) => {\n    const date = new Date(value || '');\n    if (Number.isNaN(date.getTime())) return '--:--';\n    return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });\n  };\n\n  const scheduleDate = formatDate(startRaw);\n  const scheduleStart = formatTime(startRaw);\n  const scheduleEnd = endRaw ? formatTime(endRaw) : '--:--';\n  const headline = 'Your upcoming visit reminder';\n  const intro = 'Your visit starts in 24 hours.';\n  const badgeText = 'Reminder 24h';\n\n  const meetLinkRow = meetLink\n    ? `<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Meet Link:</strong> <a href=\"${escapeHtml(meetLink)}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#2f6b3b;text-decoration:underline;\">Open Google Meet</a></div>`\n    : '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Meet Link:</strong> Check your Google Calendar invitation.</div>';\n  const meetCodeRow = `<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Meet Code:</strong> ${escapeHtml(meetCode || '-')}</div>`;\n  const calendarLinkRow = calendarLink\n    ? `<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Calendar:</strong> <a href=\"${escapeHtml(calendarLink)}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#2f6b3b;text-decoration:underline;\">Open in Google Calendar</a></div>`\n    : '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Calendar:</strong> Not available</div>';\n  const mapLinkRow = mapLink\n    ? `<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Property Map:</strong> <a href=\"${escapeHtml(mapLink)}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#2f6b3b;text-decoration:underline;\">Open in Google Maps</a></div>`\n    : '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Property Map:</strong> Not available</div>';\n\n  return `\n    <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin:0;padding:0;background:#f7f3ec;\">\n      <tr><td align=\"center\" style=\"padding:28px 14px;\">\n        <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"max-width:680px;background:#ffffff;border:1px solid #d8c6a5;border-radius:20px;overflow:hidden;\">\n          <tr><td style=\"padding:0;\">\n            <div style=\"background:radial-gradient(circle at top left, rgba(85,107,87,0.22), transparent 60%), radial-gradient(circle at 85% 10%, rgba(184,111,82,0.20), transparent 56%), #f7f3ec; padding:24px 26px; border-bottom:1px solid #d8c6a5;\">\n              <div style=\"display:inline-block;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#6a645b;padding:6px 12px;border:1px solid #d8c6a5;border-radius:999px;background:#ffffff;\">Hestia Estate</div>\n              <h1 style=\"margin:14px 0 0 0;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.15;color:#2b2a28;font-weight:700;\">${escapeHtml(headline)}</h1>\n              <p style=\"margin:10px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#6a645b;\">${escapeHtml(intro)}</p>\n            </div>\n          </td></tr>\n          <tr><td style=\"padding:24px 26px;\">\n            <div style=\"display:inline-block;padding:6px 12px;border-radius:999px;background:#fff5e8;color:#9a5b25;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;\">${escapeHtml(badgeText)}</div>\n            <div style=\"margin-top:14px;border:1px solid #d8c6a5;background:linear-gradient(135deg, rgba(85,107,87,0.08), rgba(184,111,82,0.08));border-radius:14px;padding:14px 16px;\">\n              <div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Scheduled Date:</strong> ${escapeHtml(scheduleDate)}</div>\n              <div style=\"margin-top:6px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Scheduled Time:</strong> ${escapeHtml(scheduleStart)} - ${escapeHtml(scheduleEnd)}</div>\n            </div>\n            <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin-top:14px;\">\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Property:</strong> ${escapeHtml(propertyTitle)}</td></tr>\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Address:</strong> ${escapeHtml(propertyAddress)}</td></tr>\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Start:</strong> ${escapeHtml(scheduleDate)} at ${escapeHtml(scheduleStart)}</td></tr>\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">End:</strong> ${escapeHtml(scheduleDate)} at ${escapeHtml(scheduleEnd)}</td></tr>\n            </table>\n            <div style=\"margin-top:14px;border:1px solid #d8c6a5;background:linear-gradient(135deg, rgba(85,107,87,0.08), rgba(184,111,82,0.08));border-radius:14px;padding:14px 16px;\">\n              <div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#6a645b;margin-bottom:6px;\">Visit Links</div>\n              ${meetLinkRow}\n              ${meetCodeRow}\n              ${calendarLinkRow}\n              ${mapLinkRow}\n            </div>\n            <div style=\"margin-top:18px;border:1px solid #d8c6a5;background:linear-gradient(135deg, rgba(85,107,87,0.08), rgba(184,111,82,0.08));border-radius:14px;padding:14px 16px;\">\n              <div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#6a645b;margin-bottom:8px;\">Feedback Zone</div>\n              <div style=\"font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#5e5b56;\">After your visit, please share your feedback about the property and the agent.</div>\n              ${feedbackUrl ? `<div style=\"margin-top:10px;\"><a href=\"${escapeHtml(feedbackUrl)}\" style=\"display:inline-block;padding:10px 14px;border-radius:10px;background:#2f6b3b;color:#ffffff;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;\">Open Feedback Zone</a></div>` : ''}\n            </div>\n            <div style=\"margin-top:20px;padding-top:14px;border-top:1px solid #efe4d2;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6a645b;\">Hestia Estate - Premium Real Estate Experience</div>\n          </td></tr>\n        </table>\n      </td></tr>\n    </table>\n  `;\n})()}}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "55122bb5-fa58-48c7-b072-9812c6846fb6",
+      "name": "Send Client Reminder Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "position": [
+        800,
+        1456
+      ],
+      "webhookId": "7236f559-ded6-4462-a96b-7c7aa3e31ee7",
+      "credentials": {
+        "smtp": {
+          "id": "d8S2EfX9emxIuxqQ",
+          "name": "SMTP account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{$env.PFE_API_BASE_URL + '/api/integrations/n8n/appointments/' + ($json.appointment_id || $('Loop (1 by 1)').item.json.appointment_id || '') + '/reminder-24h-sent'}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-integration-key",
+              "value": "={{$env.N8N_INTEGRATION_KEY}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ccdb743e-cae0-45d5-b20b-1d0f6de975f2",
+      "name": "API Mark Reminder Sent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "position": [
+        992,
+        1456
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "={{$env.PFE_API_BASE_URL + \"/api/integrations/n8n/reminders/due-12h\"}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-integration-key",
+              "value": "={{$env.N8N_INTEGRATION_KEY}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a79c8d25-2e4e-416c-afdd-084d6ca894e4",
+      "name": "API Find Due 12h",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "position": [
+        -96,
+        1760
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = Array.isArray($json?.data) ? $json.data : [];\nreturn rows.map((row) => ({ json: row }));"
+      },
+      "id": "a2d0462f-21a3-44c8-8bc2-b401c23a8209",
+      "name": "Unpack Due 12h Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        1760
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "8c9cb26e-a195-4646-9062-bcb7c884ac97",
+      "name": "Loop 12h (1 by 1)",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        352,
+        1760
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{$env.N8N_FROM_EMAIL || \"contact.hestiaestates@gmail.com\"}}",
+        "toEmail": "={{$json.agent_email || $json.agentEmail || \"\"}}",
+        "subject": "=Hestia Estate | Reminder 12h - Upcoming visit",
+        "html": "={{(() => {\n  const escapeHtml = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;');\n  const pick = (...values) => {\n    for (const value of values) {\n      const normalized = String(value ?? '').trim();\n      if (normalized) return normalized;\n    }\n    return '';\n  };\n  const source = (() => {\n    try { return $('Loop 12h (1 by 1)').item.json || {}; } catch (e) { return {}; }\n  })();\n\n  const startRaw = pick($json.start_time, $json.startTime, source.start_time, source.startTime);\n  const endRaw = pick($json.end_time, $json.endTime, source.end_time, source.endTime);\n  const propertyTitle = pick($json.property_title, source.property_title, 'Property') || 'Property';\n  const propertyAddress = pick($json.property_address, source.property_address, source.location, '-') || '-';\n  const clientName = pick($json.client_name, source.client_name, 'Client') || 'Client';\n  const clientEmail = pick($json.client_email, source.client_email);\n  const clientPhone = pick($json.client_phone, source.client_phone, 'Not provided') || 'Not provided';\n  const feedbackUrl = pick($json.feedback_url, source.feedback_url);\n\n  const googleEventId = pick($json.google_event_id, $json.googleEventId, source.google_event_id, source.googleEventId);\n  const calendarId = pick($json.calendar_id, $json.calendarId, source.calendar_id, source.calendarId, 'primary');\n  const directCalendarLink = pick($json.calendar_link, $json.calendarHtmlLink, source.calendar_link, source.calendarHtmlLink, $json.htmlLink, source.htmlLink);\n\n  const extractMeetCodeFromLink = (value) => {\n    const text = String(value || '').toLowerCase();\n    const marker = 'meet.google.com/';\n    const markerIndex = text.indexOf(marker);\n    if (markerIndex < 0) return '';\n    const after = text.slice(markerIndex + marker.length);\n    const stopChars = ['/', '?', '#'];\n    let endIndex = after.length;\n    for (const ch of stopChars) {\n      const idx = after.indexOf(ch);\n      if (idx >= 0 && idx < endIndex) endIndex = idx;\n    }\n    const candidate = after.slice(0, endIndex).trim();\n    return /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/i.test(candidate) ? candidate.toLowerCase() : '';\n  };\n\n  const normalizeMeetCode = (value) => {\n    const raw = String(value || '').trim().toLowerCase();\n    return /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(raw) ? raw : '';\n  };\n\n  const meetLinkRaw = pick($json.meet_link, $json.meetLink, source.meet_link, source.meetLink, $json.hangoutLink, source.hangoutLink);\n  const meetCode = normalizeMeetCode(pick($json.meet_code, $json.meetCode, source.meet_code, source.meetCode, extractMeetCodeFromLink(meetLinkRaw)));\n  const meetLink = meetLinkRaw || (meetCode ? ('https://meet.google.com/' + meetCode) : '');\n\n  const buildCalendarLink = (eventId, calId) => {\n    const safeEventId = String(eventId || '').trim();\n    const safeCalendarId = String(calId || '').trim();\n    if (!safeEventId || !safeCalendarId) return '';\n    const token = Buffer.from(safeEventId + ' ' + safeCalendarId, 'utf8')\n      .toString('base64')\n      .split('+').join('-')\n      .split('/').join('_')\n      .replace(/=+$/g, '');\n    return 'https://www.google.com/calendar/event?eid=' + token;\n  };\n\n  const calendarLink = directCalendarLink || buildCalendarLink(googleEventId, calendarId);\n  const mapLink = propertyAddress && propertyAddress !== '-'\n    ? ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(propertyAddress))\n    : '';\n\n  const formatDate = (value) => {\n    const date = new Date(value || '');\n    if (Number.isNaN(date.getTime())) return '-';\n    return date.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });\n  };\n  const formatTime = (value) => {\n    const date = new Date(value || '');\n    if (Number.isNaN(date.getTime())) return '--:--';\n    return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });\n  };\n\n  const scheduleDate = formatDate(startRaw);\n  const scheduleStart = formatTime(startRaw);\n  const scheduleEnd = endRaw ? formatTime(endRaw) : '--:--';\n  const headline = 'Upcoming visit reminder';\n  const intro = 'This visit starts in 12 hours.';\n  const badgeText = 'Reminder 12h';\n\n  const meetLinkRow = meetLink\n    ? `<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Meet Link:</strong> <a href=\"${escapeHtml(meetLink)}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#2f6b3b;text-decoration:underline;\">Open Google Meet</a></div>`\n    : '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Meet Link:</strong> Check your Google Calendar invitation.</div>';\n  const meetCodeRow = `<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Meet Code:</strong> ${escapeHtml(meetCode || '-')}</div>`;\n  const calendarLinkRow = calendarLink\n    ? `<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Calendar:</strong> <a href=\"${escapeHtml(calendarLink)}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#2f6b3b;text-decoration:underline;\">Open in Google Calendar</a></div>`\n    : '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Calendar:</strong> Not available</div>';\n  const mapLinkRow = mapLink\n    ? `<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Property Map:</strong> <a href=\"${escapeHtml(mapLink)}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#2f6b3b;text-decoration:underline;\">Open in Google Maps</a></div>`\n    : '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Property Map:</strong> Not available</div>';\n\n  return `\n    <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin:0;padding:0;background:#f7f3ec;\">\n      <tr><td align=\"center\" style=\"padding:28px 14px;\">\n        <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"max-width:680px;background:#ffffff;border:1px solid #d8c6a5;border-radius:20px;overflow:hidden;\">\n          <tr><td style=\"padding:0;\">\n            <div style=\"background:radial-gradient(circle at top left, rgba(85,107,87,0.22), transparent 60%), radial-gradient(circle at 85% 10%, rgba(184,111,82,0.20), transparent 56%), #f7f3ec; padding:24px 26px; border-bottom:1px solid #d8c6a5;\">\n              <div style=\"display:inline-block;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#6a645b;padding:6px 12px;border:1px solid #d8c6a5;border-radius:999px;background:#ffffff;\">Hestia Estate</div>\n              <h1 style=\"margin:14px 0 0 0;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.15;color:#2b2a28;font-weight:700;\">${escapeHtml(headline)}</h1>\n              <p style=\"margin:10px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#6a645b;\">${escapeHtml(intro)}</p>\n            </div>\n          </td></tr>\n          <tr><td style=\"padding:24px 26px;\">\n            <div style=\"display:inline-block;padding:6px 12px;border-radius:999px;background:#fff5e8;color:#9a5b25;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;\">${escapeHtml(badgeText)}</div>\n            <div style=\"margin-top:14px;border:1px solid #d8c6a5;background:linear-gradient(135deg, rgba(85,107,87,0.08), rgba(184,111,82,0.08));border-radius:14px;padding:14px 16px;\">\n              <div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Scheduled Date:</strong> ${escapeHtml(scheduleDate)}</div>\n              <div style=\"margin-top:6px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Scheduled Time:</strong> ${escapeHtml(scheduleStart)} - ${escapeHtml(scheduleEnd)}</div>\n            </div>\n            <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin-top:14px;\">\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Property:</strong> ${escapeHtml(propertyTitle)}</td></tr>\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Address:</strong> ${escapeHtml(propertyAddress)}</td></tr>\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Client:</strong> ${escapeHtml(clientName)}</td></tr>\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Client Email:</strong> ${clientEmail ? `<a href=\"mailto:${escapeHtml(clientEmail)}\" style=\"color:#2f6b3b;text-decoration:underline;\">${escapeHtml(clientEmail)}</a>` : '-'}</td></tr>\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Client Phone:</strong> ${escapeHtml(clientPhone)}</td></tr>\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Start:</strong> ${escapeHtml(scheduleDate)} at ${escapeHtml(scheduleStart)}</td></tr>\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">End:</strong> ${escapeHtml(scheduleDate)} at ${escapeHtml(scheduleEnd)}</td></tr>\n            </table>\n            <div style=\"margin-top:14px;border:1px solid #d8c6a5;background:linear-gradient(135deg, rgba(85,107,87,0.08), rgba(184,111,82,0.08));border-radius:14px;padding:14px 16px;\">\n              <div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#6a645b;margin-bottom:6px;\">Visit Links</div>\n              ${meetLinkRow}\n              ${meetCodeRow}\n              ${calendarLinkRow}\n              ${mapLinkRow}\n            </div>\n            <div style=\"margin-top:20px;padding-top:14px;border-top:1px solid #efe4d2;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6a645b;\">Hestia Estate - Premium Real Estate Experience</div>\n          </td></tr>\n        </table>\n      </td></tr>\n    </table>\n  `;\n})()}}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "58cf84ad-e6d0-4df7-9931-d95f868b83e4",
+      "name": "Send Agent Reminder Email 12h",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "position": [
+        576,
+        1776
+      ],
+      "webhookId": "585a98a8-a463-49c9-8e23-159d641c14e2",
+      "credentials": {
+        "smtp": {
+          "id": "d8S2EfX9emxIuxqQ",
+          "name": "SMTP account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{$env.N8N_FROM_EMAIL || \"contact.hestiaestates@gmail.com\"}}",
+        "toEmail": "={{$json.client_email || $json.clientEmail || $('Loop 12h (1 by 1)').item.json.client_email || ''}}",
+        "subject": "=Hestia Estate | Reminder 12h - Your visit",
+        "html": "={{(() => {\n  const escapeHtml = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;');\n  const pick = (...values) => {\n    for (const value of values) {\n      const normalized = String(value ?? '').trim();\n      if (normalized) return normalized;\n    }\n    return '';\n  };\n  const source = (() => {\n    try { return $('Loop 12h (1 by 1)').item.json || {}; } catch (e) { return {}; }\n  })();\n\n  const startRaw = pick($json.start_time, $json.startTime, source.start_time, source.startTime);\n  const endRaw = pick($json.end_time, $json.endTime, source.end_time, source.endTime);\n  const propertyTitle = pick($json.property_title, source.property_title, 'Property') || 'Property';\n  const propertyAddress = pick($json.property_address, source.property_address, source.location, '-') || '-';\n  const clientName = pick($json.client_name, source.client_name, 'Client') || 'Client';\n  const clientEmail = pick($json.client_email, source.client_email);\n  const clientPhone = pick($json.client_phone, source.client_phone, 'Not provided') || 'Not provided';\n  const feedbackUrl = pick($json.feedback_url, source.feedback_url);\n\n  const googleEventId = pick($json.google_event_id, $json.googleEventId, source.google_event_id, source.googleEventId);\n  const calendarId = pick($json.calendar_id, $json.calendarId, source.calendar_id, source.calendarId, 'primary');\n  const directCalendarLink = pick($json.calendar_link, $json.calendarHtmlLink, source.calendar_link, source.calendarHtmlLink, $json.htmlLink, source.htmlLink);\n\n  const extractMeetCodeFromLink = (value) => {\n    const text = String(value || '').toLowerCase();\n    const marker = 'meet.google.com/';\n    const markerIndex = text.indexOf(marker);\n    if (markerIndex < 0) return '';\n    const after = text.slice(markerIndex + marker.length);\n    const stopChars = ['/', '?', '#'];\n    let endIndex = after.length;\n    for (const ch of stopChars) {\n      const idx = after.indexOf(ch);\n      if (idx >= 0 && idx < endIndex) endIndex = idx;\n    }\n    const candidate = after.slice(0, endIndex).trim();\n    return /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/i.test(candidate) ? candidate.toLowerCase() : '';\n  };\n\n  const normalizeMeetCode = (value) => {\n    const raw = String(value || '').trim().toLowerCase();\n    return /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(raw) ? raw : '';\n  };\n\n  const meetLinkRaw = pick($json.meet_link, $json.meetLink, source.meet_link, source.meetLink, $json.hangoutLink, source.hangoutLink);\n  const meetCode = normalizeMeetCode(pick($json.meet_code, $json.meetCode, source.meet_code, source.meetCode, extractMeetCodeFromLink(meetLinkRaw)));\n  const meetLink = meetLinkRaw || (meetCode ? ('https://meet.google.com/' + meetCode) : '');\n\n  const buildCalendarLink = (eventId, calId) => {\n    const safeEventId = String(eventId || '').trim();\n    const safeCalendarId = String(calId || '').trim();\n    if (!safeEventId || !safeCalendarId) return '';\n    const token = Buffer.from(safeEventId + ' ' + safeCalendarId, 'utf8')\n      .toString('base64')\n      .split('+').join('-')\n      .split('/').join('_')\n      .replace(/=+$/g, '');\n    return 'https://www.google.com/calendar/event?eid=' + token;\n  };\n\n  const calendarLink = directCalendarLink || buildCalendarLink(googleEventId, calendarId);\n  const mapLink = propertyAddress && propertyAddress !== '-'\n    ? ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(propertyAddress))\n    : '';\n\n  const formatDate = (value) => {\n    const date = new Date(value || '');\n    if (Number.isNaN(date.getTime())) return '-';\n    return date.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });\n  };\n  const formatTime = (value) => {\n    const date = new Date(value || '');\n    if (Number.isNaN(date.getTime())) return '--:--';\n    return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });\n  };\n\n  const scheduleDate = formatDate(startRaw);\n  const scheduleStart = formatTime(startRaw);\n  const scheduleEnd = endRaw ? formatTime(endRaw) : '--:--';\n  const headline = 'Your upcoming visit reminder';\n  const intro = 'Your visit starts in 12 hours.';\n  const badgeText = 'Reminder 12h';\n\n  const meetLinkRow = meetLink\n    ? `<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Meet Link:</strong> <a href=\"${escapeHtml(meetLink)}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#2f6b3b;text-decoration:underline;\">Open Google Meet</a></div>`\n    : '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Meet Link:</strong> Check your Google Calendar invitation.</div>';\n  const meetCodeRow = `<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Meet Code:</strong> ${escapeHtml(meetCode || '-')}</div>`;\n  const calendarLinkRow = calendarLink\n    ? `<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Calendar:</strong> <a href=\"${escapeHtml(calendarLink)}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#2f6b3b;text-decoration:underline;\">Open in Google Calendar</a></div>`\n    : '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Google Calendar:</strong> Not available</div>';\n  const mapLinkRow = mapLink\n    ? `<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Property Map:</strong> <a href=\"${escapeHtml(mapLink)}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#2f6b3b;text-decoration:underline;\">Open in Google Maps</a></div>`\n    : '<div style=\"margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Property Map:</strong> Not available</div>';\n\n  return `\n    <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin:0;padding:0;background:#f7f3ec;\">\n      <tr><td align=\"center\" style=\"padding:28px 14px;\">\n        <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"max-width:680px;background:#ffffff;border:1px solid #d8c6a5;border-radius:20px;overflow:hidden;\">\n          <tr><td style=\"padding:0;\">\n            <div style=\"background:radial-gradient(circle at top left, rgba(85,107,87,0.22), transparent 60%), radial-gradient(circle at 85% 10%, rgba(184,111,82,0.20), transparent 56%), #f7f3ec; padding:24px 26px; border-bottom:1px solid #d8c6a5;\">\n              <div style=\"display:inline-block;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#6a645b;padding:6px 12px;border:1px solid #d8c6a5;border-radius:999px;background:#ffffff;\">Hestia Estate</div>\n              <h1 style=\"margin:14px 0 0 0;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.15;color:#2b2a28;font-weight:700;\">${escapeHtml(headline)}</h1>\n              <p style=\"margin:10px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#6a645b;\">${escapeHtml(intro)}</p>\n            </div>\n          </td></tr>\n          <tr><td style=\"padding:24px 26px;\">\n            <div style=\"display:inline-block;padding:6px 12px;border-radius:999px;background:#fff5e8;color:#9a5b25;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;\">${escapeHtml(badgeText)}</div>\n            <div style=\"margin-top:14px;border:1px solid #d8c6a5;background:linear-gradient(135deg, rgba(85,107,87,0.08), rgba(184,111,82,0.08));border-radius:14px;padding:14px 16px;\">\n              <div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Scheduled Date:</strong> ${escapeHtml(scheduleDate)}</div>\n              <div style=\"margin-top:6px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6a645b;\"><strong style=\"color:#2d2b28;\">Scheduled Time:</strong> ${escapeHtml(scheduleStart)} - ${escapeHtml(scheduleEnd)}</div>\n            </div>\n            <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin-top:14px;\">\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Property:</strong> ${escapeHtml(propertyTitle)}</td></tr>\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Address:</strong> ${escapeHtml(propertyAddress)}</td></tr>\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">Start:</strong> ${escapeHtml(scheduleDate)} at ${escapeHtml(scheduleStart)}</td></tr>\n              <tr><td style=\"padding:8px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5e5b56;\"><strong style=\"color:#2d2b28;\">End:</strong> ${escapeHtml(scheduleDate)} at ${escapeHtml(scheduleEnd)}</td></tr>\n            </table>\n            <div style=\"margin-top:14px;border:1px solid #d8c6a5;background:linear-gradient(135deg, rgba(85,107,87,0.08), rgba(184,111,82,0.08));border-radius:14px;padding:14px 16px;\">\n              <div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#6a645b;margin-bottom:6px;\">Visit Links</div>\n              ${meetLinkRow}\n              ${meetCodeRow}\n              ${calendarLinkRow}\n              ${mapLinkRow}\n            </div>\n            <div style=\"margin-top:18px;border:1px solid #d8c6a5;background:linear-gradient(135deg, rgba(85,107,87,0.08), rgba(184,111,82,0.08));border-radius:14px;padding:14px 16px;\">\n              <div style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#6a645b;margin-bottom:8px;\">Feedback Zone</div>\n              <div style=\"font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#5e5b56;\">After your visit, please share your feedback about the property and the agent.</div>\n              ${feedbackUrl ? `<div style=\"margin-top:10px;\"><a href=\"${escapeHtml(feedbackUrl)}\" style=\"display:inline-block;padding:10px 14px;border-radius:10px;background:#2f6b3b;color:#ffffff;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;\">Open Feedback Zone</a></div>` : ''}\n            </div>\n            <div style=\"margin-top:20px;padding-top:14px;border-top:1px solid #efe4d2;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6a645b;\">Hestia Estate - Premium Real Estate Experience</div>\n          </td></tr>\n        </table>\n      </td></tr>\n    </table>\n  `;\n})()}}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "1b70be70-feea-4c93-bade-7c03bdefaaec",
+      "name": "Send Client Reminder Email 12h",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "position": [
+        784,
+        1776
+      ],
+      "webhookId": "c8302b03-7d76-4b1c-b2df-22f87960c587",
+      "credentials": {
+        "smtp": {
+          "id": "d8S2EfX9emxIuxqQ",
+          "name": "SMTP account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{$env.PFE_API_BASE_URL + '/api/integrations/n8n/appointments/' + ($json.appointment_id || $('Loop 12h (1 by 1)').item.json.appointment_id || '') + '/reminder-12h-sent'}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-integration-key",
+              "value": "={{$env.N8N_INTEGRATION_KEY}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e1375460-6fbd-47a7-927b-4cb0f32f6497",
+      "name": "API Mark Reminder 12h Sent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "position": [
+        992,
+        1776
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const source = $node['Set Side Effects Inputs']?.json || {};\nconst payload = {\n  ...source,\n  ...$json,\n  event: $json.event || source.event || '',\n  appointmentId: $json.appointmentId || source.appointmentId || '',\n  startTime: $json.startTime || source.startTime || '',\n  endTime: $json.endTime || source.endTime || '',\n  calendarId: $json.calendarId || source.calendarId || 'primary',\n  summary: $json.summary || source.summary || 'Property Visit',\n  description: $json.description || source.description || '',\n  location: $json.location || source.location || '',\n  agentEmail: $json.agentEmail || source.agentEmail || '',\n  clientEmail: $json.clientEmail || source.clientEmail || '',\n  agentWorkingDays: $json.agentWorkingDays ?? source.agentWorkingDays ?? [1, 2, 3, 4, 5],\n  agentWorkingHoursStart: $json.agentWorkingHoursStart || source.agentWorkingHoursStart || '09:00',\n  agentWorkingHoursEnd: $json.agentWorkingHoursEnd || source.agentWorkingHoursEnd || '18:00',\n  agentTimeZone: $json.agentTimeZone || source.agentTimeZone || $env.BOOKING_TIMEZONE || 'Africa/Tunis',\n};\n\nconst toBoolean = (value, fallback = true) => {\n  if (value === undefined || value === null || value === '') return fallback;\n  if (typeof value === 'boolean') return value;\n  const normalized = String(value).trim().toLowerCase();\n  if (['false', '0', 'no', 'off'].includes(normalized)) return false;\n  if (['true', '1', 'yes', 'on'].includes(normalized)) return true;\n  return fallback;\n};\n\nconst eventName = String(payload.event || '').toLowerCase();\nconst shouldCreateMeetForEvent = eventName === 'appointment_created' || eventName === 'appointment_rescheduled';\nconst createGoogleMeet = toBoolean(payload.createGoogleMeet, true);\n\nif (!shouldCreateMeetForEvent) {\n  return [{ json: { ...payload, createGoogleMeet, meetStatus: 'skipped_event', meetSlotFound: false, meetLink: '' } }];\n}\n\nif (!createGoogleMeet) {\n  return [{ json: { ...payload, createGoogleMeet, meetStatus: 'skipped_disabled', meetSlotFound: false, meetLink: '' } }];\n}\n\nconst parseIso = (value) => {\n  const ms = new Date(value || '').getTime();\n  return Number.isFinite(ms) ? ms : null;\n};\n\nconst preferredStartMs = parseIso(payload.preferredMeetStartTime);\nconst preferredEndMs = parseIso(payload.preferredMeetEndTime);\n\nif (preferredStartMs !== null && preferredEndMs !== null && preferredEndMs > preferredStartMs) {\n  const preferredDurationMinutes = Math.max(5, Math.round((preferredEndMs - preferredStartMs) / 60000));\n  return [{\n    json: {\n      ...payload,\n      createGoogleMeet,\n      meetDurationMinutes: preferredDurationMinutes,\n      meetBufferBeforeVisitMinutes: null,\n      meetLookbackMinutes: null,\n      meetSearchStart: new Date(preferredStartMs).toISOString(),\n      meetSearchEnd: new Date(preferredEndMs).toISOString(),\n      meetPreferredStartTime: new Date(preferredStartMs).toISOString(),\n      meetPreferredEndTime: new Date(preferredEndMs).toISOString(),\n      meetStatus: 'searching_preferred_slot',\n      meetSlotFound: false,\n      meetLink: '',\n    },\n  }];\n}\n\nconst visitStart = new Date(payload.startTime || '');\nif (Number.isNaN(visitStart.getTime())) {\n  return [{ json: { ...payload, createGoogleMeet, meetStatus: 'missing_visit_time', meetSlotFound: false, meetLink: '' } }];\n}\n\nconst durationMinutes = Math.max(5, Number($env.N8N_GOOGLE_MEET_DURATION_MINUTES || 15));\nconst bufferBeforeVisitMinutes = Number($env.N8N_GOOGLE_MEET_BUFFER_BEFORE_VISIT_MINUTES || 10);\nconst lookbackMinutes = Number($env.N8N_GOOGLE_MEET_LOOKBACK_MINUTES || 180);\n\nconst searchEnd = new Date(visitStart.getTime() - (bufferBeforeVisitMinutes * 60 * 1000));\nconst searchStart = new Date(searchEnd.getTime() - (lookbackMinutes * 60 * 1000));\n\nif (searchEnd <= searchStart) {\n  return [{ json: { ...payload, createGoogleMeet, meetStatus: 'invalid_search_window', meetSlotFound: false, meetLink: '' } }];\n}\n\nreturn [{\n  json: {\n    ...payload,\n    createGoogleMeet,\n    meetDurationMinutes: durationMinutes,\n    meetBufferBeforeVisitMinutes: bufferBeforeVisitMinutes,\n    meetLookbackMinutes: lookbackMinutes,\n    meetSearchStart: searchStart.toISOString(),\n    meetSearchEnd: searchEnd.toISOString(),\n    meetStatus: 'searching_slot',\n    meetSlotFound: false,\n    meetLink: '',\n  },\n}];"
+      },
+      "id": "c6c67d8b-990b-4a4b-b38e-895bce45a5f2",
+      "name": "Compute Meet Window",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1296,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{$json.meetSearchStart}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "id": "meet-search-start-not-empty"
+            },
+            {
+              "leftValue": "={{$json.meetSearchEnd}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "id": "meet-search-end-not-empty"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2c942c8f-a301-476c-9f72-e0ba2a073a51",
+      "name": "Has Meet Search Window?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1472,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/calendar/v3/freeBusy",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { timeMin: $json.meetSearchStart, timeMax: $json.meetSearchEnd, timeZone: \"UTC\", items: [{ id: $json.calendarId || \"primary\" }] } }}",
+        "options": {}
+      },
+      "id": "10452b49-e048-43b2-aa1b-0caf1f3b52bb",
+      "name": "Get Agent Busy Slots",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "position": [
+        1648,
+        720
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "dHhMKnVVL0pjK4Cq",
+          "name": "Google Calendar account 2"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = { ...$node['Compute Meet Window'].json };\n\nconst parseIso = (value) => {\n  const ms = new Date(value || '').getTime();\n  return Number.isFinite(ms) ? ms : null;\n};\n\nconst parseWorkingDays = (value) => {\n  const fallback = [1, 2, 3, 4, 5];\n  if (Array.isArray(value)) {\n    const parsed = value\n      .map((entry) => Number(entry))\n      .filter((entry) => Number.isInteger(entry) && entry >= 0 && entry <= 6);\n    return parsed.length ? parsed : fallback;\n  }\n\n  if (typeof value === 'string') {\n    const parsed = value\n      .split(',')\n      .map((entry) => Number(entry.trim()))\n      .filter((entry) => Number.isInteger(entry) && entry >= 0 && entry <= 6);\n    return parsed.length ? parsed : fallback;\n  }\n\n  return fallback;\n};\n\nconst parseTimeToMinutes = (value, fallbackMinutes) => {\n  if (value instanceof Date && !Number.isNaN(value.getTime())) {\n    return value.getUTCHours() * 60 + value.getUTCMinutes();\n  }\n\n  const raw = String(value || '').trim();\n  const hhmmMatch = raw.match(/^(\\d{1,2}):(\\d{2})/);\n  if (hhmmMatch) {\n    const hours = Number(hhmmMatch[1]);\n    const minutes = Number(hhmmMatch[2]);\n    if (Number.isFinite(hours) && Number.isFinite(minutes) && hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59) {\n      return hours * 60 + minutes;\n    }\n  }\n\n  const parsedDate = new Date(raw);\n  if (!Number.isNaN(parsedDate.getTime())) {\n    return parsedDate.getUTCHours() * 60 + parsedDate.getUTCMinutes();\n  }\n\n  return fallbackMinutes;\n};\n\nconst weekdayMap = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };\nconst localPartsFormatterCache = new Map();\nconst getFormatter = (timeZone) => {\n  if (!localPartsFormatterCache.has(timeZone)) {\n    localPartsFormatterCache.set(\n      timeZone,\n      new Intl.DateTimeFormat('en-GB', {\n        timeZone,\n        weekday: 'short',\n        year: 'numeric',\n        month: '2-digit',\n        day: '2-digit',\n        hour: '2-digit',\n        minute: '2-digit',\n        hourCycle: 'h23',\n      })\n    );\n  }\n  return localPartsFormatterCache.get(timeZone);\n};\n\nconst getLocalTimeParts = (ms, timeZone) => {\n  const parts = {};\n  const formatter = getFormatter(timeZone);\n\n  for (const part of formatter.formatToParts(new Date(ms))) {\n    parts[part.type] = part.value;\n  }\n\n  const weekdayKey = String(parts.weekday || '').slice(0, 3).toLowerCase();\n  return {\n    weekday: weekdayMap[weekdayKey],\n    dayKey: parts.year + '-' + parts.month + '-' + parts.day,\n    minutes: Number(parts.hour || 0) * 60 + Number(parts.minute || 0),\n  };\n};\n\nconst workingContext = {\n  workingDays: new Set(parseWorkingDays(base.agentWorkingDays)),\n  workingStartMinutes: parseTimeToMinutes(base.agentWorkingHoursStart, 9 * 60),\n  workingEndMinutes: parseTimeToMinutes(base.agentWorkingHoursEnd, 18 * 60),\n  timeZone: String(base.agentTimeZone || base.timeZone || 'Africa/Tunis'),\n};\n\nconst isWithinWorkingWindow = (startMs, endMs) => {\n  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) return false;\n  if (workingContext.workingEndMinutes <= workingContext.workingStartMinutes) return false;\n\n  const endCheckMs = Math.max(startMs, endMs - 1000);\n  const startLocal = getLocalTimeParts(startMs, workingContext.timeZone);\n  const endLocal = getLocalTimeParts(endCheckMs, workingContext.timeZone);\n\n  if (startLocal.dayKey !== endLocal.dayKey) return false;\n  if (!workingContext.workingDays.has(startLocal.weekday)) return false;\n  if (startLocal.minutes < workingContext.workingStartMinutes) return false;\n  if (endLocal.minutes > workingContext.workingEndMinutes) return false;\n\n  return true;\n};\n\nconst preferredStartMs = parseIso(base.meetPreferredStartTime || base.preferredMeetStartTime);\nconst preferredEndMs = parseIso(base.meetPreferredEndTime || base.preferredMeetEndTime);\nconst hasPreferredSlot = preferredStartMs !== null && preferredEndMs !== null && preferredEndMs > preferredStartMs;\n\nconst extractBusyRanges = (input, calendarId) => {\n  const calendars = input && input.calendars ? input.calendars : null;\n  if (!calendars) return null;\n\n  const busySource = (calendars[calendarId] && calendars[calendarId].busy) || (calendars.primary && calendars.primary.busy) || [];\n  return busySource\n    .map((entry) => ({\n      start: new Date(entry.start).getTime(),\n      end: new Date(entry.end).getTime(),\n    }))\n    .filter((entry) => Number.isFinite(entry.start) && Number.isFinite(entry.end) && entry.end > entry.start)\n    .sort((a, b) => a.start - b.start);\n};\n\nconst calendarId = String(base.calendarId || 'primary');\nconst busyRanges = extractBusyRanges($json, calendarId);\n\nif (hasPreferredSlot) {\n  const preferredInsideWorkingHours = isWithinWorkingWindow(preferredStartMs, preferredEndMs);\n  const hasConflict = busyRanges\n    ? busyRanges.some((entry) => entry.start < preferredEndMs && entry.end > preferredStartMs)\n    : false;\n\n  if (!hasConflict) {\n    return [{\n      json: {\n        ...base,\n        meetSlotFound: true,\n        meetStatus: preferredInsideWorkingHours\n          ? (busyRanges ? 'preferred_slot_selected' : 'preferred_slot_selected_without_busy_check')\n          : 'preferred_slot_selected_outside_working_hours',\n        meetStartTime: new Date(preferredStartMs).toISOString(),\n        meetEndTime: new Date(preferredEndMs).toISOString(),\n        meetSummary: 'Google Meet - ' + (base.summary || 'Property Visit'),\n        meetDescription: 'Pre-visit Google Meet before property appointment' + (base.appointmentId ? ' (Appointment ID: ' + base.appointmentId + ').' : '.'),\n        meetSelectionSource: base.meetSelectionSource || 'client_choice',\n      },\n    }];\n  }\n}\n\nif (!base.meetSearchStart || !base.meetSearchEnd) {\n  return [{ json: { ...base, meetStatus: base.meetStatus || 'missing_search_window', meetSlotFound: false } }];\n}\n\nif (!busyRanges) {\n  return [{ json: { ...base, meetStatus: 'busy_check_failed', meetSlotFound: false } }];\n}\n\nconst durationMs = Math.max(5, Number(base.meetDurationMinutes || 15)) * 60 * 1000;\nconst searchStartMs = new Date(base.meetSearchStart).getTime();\nconst searchEndMs = new Date(base.meetSearchEnd).getTime();\n\nif (!Number.isFinite(searchStartMs) || !Number.isFinite(searchEndMs) || searchEndMs <= searchStartMs) {\n  return [{ json: { ...base, meetStatus: 'invalid_search_window', meetSlotFound: false } }];\n}\n\nconst freeRanges = [];\nlet cursor = searchStartMs;\n\nfor (const block of busyRanges) {\n  if (block.end <= searchStartMs || block.start >= searchEndMs) continue;\n  const clampedStart = Math.max(block.start, searchStartMs);\n  const clampedEnd = Math.min(block.end, searchEndMs);\n\n  if (clampedStart > cursor) {\n    freeRanges.push({ start: cursor, end: clampedStart });\n  }\n\n  cursor = Math.max(cursor, clampedEnd);\n}\n\nif (cursor < searchEndMs) {\n  freeRanges.push({ start: cursor, end: searchEndMs });\n}\n\nconst stepMs = 5 * 60 * 1000;\nlet chosen = null;\nfor (const range of freeRanges) {\n  if ((range.end - range.start) < durationMs) continue;\n\n  let candidateEnd = range.end;\n  while ((candidateEnd - durationMs) >= range.start) {\n    const candidateStart = candidateEnd - durationMs;\n    if (isWithinWorkingWindow(candidateStart, candidateEnd)) {\n      const candidate = { start: candidateStart, end: candidateEnd };\n      if (!chosen || candidate.end > chosen.end) chosen = candidate;\n      break;\n    }\n    candidateEnd -= stepMs;\n  }\n}\n\nif (!chosen) {\n  let fallback = null;\n  let probeEnd = searchEndMs;\n\n  while ((probeEnd - durationMs) >= searchStartMs) {\n    const probeStart = probeEnd - durationMs;\n    if (isWithinWorkingWindow(probeStart, probeEnd)) {\n      fallback = { start: probeStart, end: probeEnd, status: 'forced_slot_within_working_hours' };\n      break;\n    }\n    probeEnd -= stepMs;\n  }\n\n  if (!fallback) {\n    const hardEnd = searchEndMs;\n    const hardStart = Math.max(searchStartMs, hardEnd - durationMs);\n    if ((hardEnd - hardStart) >= (5 * 60 * 1000)) {\n      fallback = { start: hardStart, end: hardEnd, status: 'forced_slot_outside_working_hours' };\n    }\n  }\n\n  if (!fallback) {\n    return [{ json: { ...base, meetStatus: 'no_available_slot_within_working_hours', meetSlotFound: false } }];\n  }\n\n  return [{\n    json: {\n      ...base,\n      meetSlotFound: true,\n      meetStatus: fallback.status,\n      meetStartTime: new Date(fallback.start).toISOString(),\n      meetEndTime: new Date(fallback.end).toISOString(),\n      meetSummary: 'Google Meet - ' + (base.summary || 'Property Visit'),\n      meetDescription: 'Pre-visit Google Meet before property appointment' + (base.appointmentId ? ' (Appointment ID: ' + base.appointmentId + ').' : '.'),\n      meetSelectionSource: base.meetSelectionSource || 'forced_fallback',\n    },\n  }];\n}\n\nreturn [{\n  json: {\n    ...base,\n    meetSlotFound: true,\n    meetStatus: 'slot_selected',\n    meetStartTime: new Date(chosen.start).toISOString(),\n    meetEndTime: new Date(chosen.end).toISOString(),\n    meetSummary: 'Google Meet - ' + (base.summary || 'Property Visit'),\n    meetDescription: 'Pre-visit Google Meet before property appointment' + (base.appointmentId ? ' (Appointment ID: ' + base.appointmentId + ').' : '.'),\n    meetSelectionSource: base.meetSelectionSource || 'auto',\n  },\n}];"
+      },
+      "id": "3726eeb6-96c8-47a3-9c3d-1912e55f060d",
+      "name": "Select Meet Slot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1824,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{$json.meetSlotFound}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "id": "meet-slot-found-true"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7c095d79-9215-4d1b-a22f-3e1ad9126799",
+      "name": "Has Meet Slot?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1984,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{\"https://www.googleapis.com/calendar/v3/calendars/\" + encodeURIComponent($json.calendarId || \"primary\") + \"/events\"}}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "conferenceDataVersion",
+              "value": "1"
+            },
+            {
+              "name": "sendUpdates",
+              "value": "all"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => { const attendees = [ $json.agentEmail, $json.clientEmail ].map((email) => String(email || \"\").trim()).filter(Boolean).map((email) => ({ email })); return { summary: $json.meetSummary || (\"Google Meet - \" + ($json.summary || \"Property Visit\")), description: $json.meetDescription || \"Pre-visit Google Meet\", start: { dateTime: $json.meetStartTime }, end: { dateTime: $json.meetEndTime }, attendees, conferenceData: { createRequest: { requestId: \"meet-\" + ($json.appointmentId || Date.now()) + \"-\" + Date.now(), conferenceSolutionKey: { type: \"hangoutsMeet\" } } } }; })() }}",
+        "options": {}
+      },
+      "id": "5cb82eb6-b562-4110-afe1-a5f08ede2110",
+      "name": "Create Google Meet Event",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "position": [
+        2192,
+        640
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "dHhMKnVVL0pjK4Cq",
+          "name": "Google Calendar account 2"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = { ...$node['Select Meet Slot'].json };\nconst response = $json || {};\nconst entryPoints = Array.isArray(response?.conferenceData?.entryPoints) ? response.conferenceData.entryPoints : [];\nconst videoEntry = entryPoints.find((entry) => entry && entry.entryPointType === 'video');\nconst conferenceId = String(response?.conferenceData?.conferenceId || '').trim();\nconst conferenceMeetLink = conferenceId && /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/i.test(conferenceId)\n  ? 'https://meet.google.com/' + conferenceId.toLowerCase()\n  : '';\nconst meetLink = response.hangoutLink || (videoEntry ? videoEntry.uri : '') || conferenceMeetLink || '';\nconst meetCodeMatch = String(meetLink || '').match(/\\/([a-z]{3}-[a-z]{4}-[a-z]{3})(?:[/?#]|$)/i);\nconst meetCode = meetCodeMatch ? String(meetCodeMatch[1]).toLowerCase() : (conferenceId ? conferenceId.toLowerCase() : '');\nconst meetCreated = Boolean(response.id);\n\nreturn [{\n  json: {\n    ...base,\n    meetCreated,\n    meetStatus: meetCreated ? 'created' : 'create_failed',\n    meetInvitationSent: meetCreated,\n    meetEventId: response.id || '',\n    meetLink,\n    meetCode: meetCode || '',\n    meetError: meetCreated ? '' : String(response?.message || response?.error?.message || response?.description || '').trim(),\n  },\n}];"
+      },
+      "id": "8eb24ef1-63a7-4e61-a064-84806bd4ed2e",
+      "name": "Set Google Meet Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "meet-created-false",
+              "name": "meetCreated",
+              "value": "={{false}}",
+              "type": "boolean"
+            },
+            {
+              "id": "meet-status-no-slot",
+              "name": "meetStatus",
+              "value": "={{$json.meetStatus || \"no_available_slot\"}}",
+              "type": "string"
+            },
+            {
+              "id": "meet-slot-found-false",
+              "name": "meetSlotFound",
+              "value": "={{false}}",
+              "type": "boolean"
+            },
+            {
+              "id": "meet-link-empty",
+              "name": "meetLink",
+              "value": "={{\"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "meet-event-id-empty",
+              "name": "meetEventId",
+              "value": "={{\"\"}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "31b4b22c-57c8-4035-8f0f-633d93cb1c19",
+      "name": "Set Google Meet Result - No Slot",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2144,
+        912
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{$env.PFE_API_BASE_URL + '/api/integrations/n8n/appointments/' + ($json.appointmentId || $('Set Side Effects Inputs').item.json.appointmentId || '') + '/google-event'}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-integration-key",
+              "value": "={{$env.N8N_INTEGRATION_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{JSON.stringify({ google_event_id: $json.calendarEventId || $json.googleEventId || $('Set Side Effects Inputs').item.json.googleEventId || '', meet_link: $json.meetLink || $json.meet_link || '', meet_code: $json.meetCode || $json.meet_code || '' })}}",
+        "options": {}
+      },
+      "id": "a79106af-c7cc-4ef5-a872-0fcd37f41b8a",
+      "name": "Persist Appointment Integration Links",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2592,
+        912
+      ],
+      "continueOnFail": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook - Start Link": {
+      "main": [
+        [
+          {
+            "node": "Set Start Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Start Inputs": {
+      "main": [
+        [
+          {
+            "node": "Build Deep Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Deep Link": {
+      "main": [
+        [
+          {
+            "node": "Respond Start Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Telegram Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Telegram Payload": {
+      "main": [
+        [
+          {
+            "node": "Forward Telegram Update To Backend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook - Appointment Side Effects": {
+      "main": [
+        [
+          {
+            "node": "Set Side Effects Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Side Effects Inputs": {
+      "main": [
+        [
+          {
+            "node": "Respond Accepted",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Is Cancel Event?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Calendar Inputs?": {
+      "main": [
+        [
+          {
+            "node": "Create Google Calendar Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Calendar Skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Google Calendar Event": {
+      "main": [
+        [
+          {
+            "node": "Set Calendar Result - Created",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calendar Skipped": {
+      "main": [
+        [
+          {
+            "node": "Has Agent Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Agent Email?": {
+      "main": [
+        [
+          {
+            "node": "Send Agent Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email Skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Reschedule Event?": {
+      "main": [
+        [
+          {
+            "node": "Has Google Event Id?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Has Calendar Inputs?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Google Event Id?": {
+      "main": [
+        [
+          {
+            "node": "Update Google Calendar Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Google Calendar Event - Fallback Reschedule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Google Calendar Event": {
+      "main": [
+        [
+          {
+            "node": "Set Calendar Result - Updated",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Google Calendar Event - Fallback Reschedule": {
+      "main": [
+        [
+          {
+            "node": "Set Calendar Result - Fallback Created",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Calendar Result - Created": {
+      "main": [
+        [
+          {
+            "node": "Compute Meet Window",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Calendar Result - Updated": {
+      "main": [
+        [
+          {
+            "node": "Compute Meet Window",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Calendar Result - Fallback Created": {
+      "main": [
+        [
+          {
+            "node": "Compute Meet Window",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Agent Email": {
+      "main": [
+        [
+          {
+            "node": "Has Client Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Skipped": {
+      "main": [
+        [
+          {
+            "node": "Has Client Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Client Email?": {
+      "main": [
+        [
+          {
+            "node": "Send Client Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Client Email Skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Cancel Event?": {
+      "main": [
+        [
+          {
+            "node": "Has Google Event Id? (Cancel)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is Reschedule Event?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Google Event Id? (Cancel)": {
+      "main": [
+        [
+          {
+            "node": "Delete Google Calendar Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Calendar Skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Google Calendar Event": {
+      "main": [
+        [
+          {
+            "node": "Set Calendar Result - Deleted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Calendar Result - Deleted": {
+      "main": [
+        [
+          {
+            "node": "Has Agent Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cron (every 15 min)": {
+      "main": [
+        [
+          {
+            "node": "API Find Due 24h",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "API Find Due 12h",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Find Due 24h": {
+      "main": [
+        [
+          {
+            "node": "Unpack Due 24h Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unpack Due 24h Items": {
+      "main": [
+        [
+          {
+            "node": "Loop (1 by 1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop (1 by 1)": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Send Agent Reminder Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Agent Reminder Email": {
+      "main": [
+        [
+          {
+            "node": "Send Client Reminder Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Client Reminder Email": {
+      "main": [
+        [
+          {
+            "node": "API Mark Reminder Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Find Due 12h": {
+      "main": [
+        [
+          {
+            "node": "Unpack Due 12h Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unpack Due 12h Items": {
+      "main": [
+        [
+          {
+            "node": "Loop 12h (1 by 1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop 12h (1 by 1)": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Send Agent Reminder Email 12h",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Agent Reminder Email 12h": {
+      "main": [
+        [
+          {
+            "node": "Send Client Reminder Email 12h",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Client Reminder Email 12h": {
+      "main": [
+        [
+          {
+            "node": "API Mark Reminder 12h Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Meet Window": {
+      "main": [
+        [
+          {
+            "node": "Has Meet Search Window?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Meet Search Window?": {
+      "main": [
+        [
+          {
+            "node": "Get Agent Busy Slots",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Google Meet Result - No Slot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Agent Busy Slots": {
+      "main": [
+        [
+          {
+            "node": "Select Meet Slot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Meet Slot": {
+      "main": [
+        [
+          {
+            "node": "Has Meet Slot?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Meet Slot?": {
+      "main": [
+        [
+          {
+            "node": "Create Google Meet Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Google Meet Result - No Slot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Google Meet Event": {
+      "main": [
+        [
+          {
+            "node": "Set Google Meet Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Google Meet Result": {
+      "main": [
+        [
+          {
+            "node": "Persist Appointment Integration Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Google Meet Result - No Slot": {
+      "main": [
+        [
+          {
+            "node": "Persist Appointment Integration Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Persist Appointment Integration Links": {
+      "main": [
+        [
+          {
+            "node": "Has Agent Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "17e55010-3d62-4f4b-b508-c535925bdccb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "43834f68219e8f927740420e2fc14822d6e098872b2dfd64141b92b030680e91"
+  },
+  "id": "LJIq9VVxu0bPwunG",
+  "tags": []
+}

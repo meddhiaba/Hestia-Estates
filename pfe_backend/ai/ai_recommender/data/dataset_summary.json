@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-05-31T17:20:12.877817+00:00",
+  "seed": 42,
+  "append_to_existing": false,
+  "appended_general_train_count": 0,
+  "appended_general_test_count": 0,
+  "appended_human_noisy_count": 0,
+  "appended_human_noisy_train": 0,
+  "appended_human_noisy_test": 0,
+  "train_size": 1000,
+  "test_size": 300,
+  "message_type_count": 1000,
+  "train_path": "C:\\Users\\Med Dhia Ben Aouiene\\Documents\\work\\pfe project\\pfe_backend\\ai\\ai_recommender\\data\\recommender_train.jsonl",
+  "test_path": "C:\\Users\\Med Dhia Ben Aouiene\\Documents\\work\\pfe project\\pfe_backend\\ai\\ai_recommender\\data\\recommender_test.jsonl",
+  "message_types_path": "C:\\Users\\Med Dhia Ben Aouiene\\Documents\\work\\pfe project\\pfe_backend\\ai\\ai_recommender\\data\\recommender_message_types_100.json"
+}

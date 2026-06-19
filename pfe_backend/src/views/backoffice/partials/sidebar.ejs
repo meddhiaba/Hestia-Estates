@@ -1,0 +1,41 @@
+<aside class="card bo-aside" aria-label="Sections">
+  <%
+    const isPropertiesArchived = currentPath.startsWith("/backoffice/properties/archived");
+    const isPropertiesActive = currentPath.startsWith("/backoffice/properties") && !isPropertiesArchived;
+    const isAgentsArchived = currentPath.startsWith("/backoffice/agents/archived");
+    const isAgentsActive = currentPath.startsWith("/backoffice/agents") && !isAgentsArchived;
+  %>
+  <div class="muted" style="font-weight:800">Sections</div>
+  <div class="bo-menu" style="margin-top:10px">
+    <a href="/backoffice/properties" <%= isPropertiesActive ? "aria-current='page'" : "" %>>
+      Properties
+    </a>
+    <a href="/backoffice/appointments" <%= currentPath.startsWith("/backoffice/appointments") ? "aria-current='page'" : "" %>>
+      Appointments
+    </a>
+    <a href="/backoffice/calendar" <%= currentPath.startsWith("/backoffice/calendar") ? "aria-current='page'" : "" %>>
+      Calendar
+    </a>
+    <a href="/backoffice/stats" <%= currentPath.startsWith("/backoffice/stats") ? "aria-current='page'" : "" %>>
+      Stats
+    </a>
+    <% if (backofficeUser?.role === "ADMIN") { %>
+      <a href="/backoffice/agents" <%= isAgentsActive ? "aria-current='page'" : "" %>>
+        Agents
+      </a>
+      <a href="/backoffice/properties/archived" <%= isPropertiesArchived ? "aria-current='page'" : "" %>>
+        Archived Properties
+      </a>
+      <a href="/backoffice/agents/archived" <%= isAgentsArchived ? "aria-current='page'" : "" %>>
+        Archived Agents
+      </a>
+      <a href="/backoffice/clients" <%= currentPath.startsWith("/backoffice/clients") ? "aria-current='page'" : "" %>>
+        Clients
+      </a>
+    <% } %>
+  </div>
+
+  <div class="muted" style="margin-top:12px;font-size:.95em">
+    Role: <%= backofficeUser?.role ?? "N/A" %>
+  </div>
+</aside>

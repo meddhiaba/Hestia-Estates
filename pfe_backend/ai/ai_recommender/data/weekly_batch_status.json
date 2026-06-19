@@ -1,0 +1,41 @@
+{
+  "generated_at": "2026-05-31T17:10:32.706475+00:00",
+  "baseline": {
+    "mode_accuracy": 0.9766666666666667,
+    "filter_accuracy": 0.9924717691342535,
+    "top_hit_rate": 0.9922178988326849,
+    "typo_en_top_hit_rate": 1.0,
+    "followup_top_hit_rate": 1.0,
+    "codeswitch_top_hit_rate": 1.0
+  },
+  "candidate": {
+    "mode_accuracy": 0.8442346594740391,
+    "filter_accuracy": 0.8459016393442623,
+    "top_hit_rate": 0.8743055555555556,
+    "typo_en_top_hit_rate": 1.0,
+    "followup_top_hit_rate": 1.0,
+    "codeswitch_top_hit_rate": 1.0
+  },
+  "gates": {
+    "no_drop_overall": false,
+    "typo_gain": false,
+    "min_typo_gain": 0.003,
+    "followup_no_drop": true,
+    "codeswitch_no_drop": true,
+    "enforce_followup_no_drop": true,
+    "enforce_codeswitch_no_drop": true
+  },
+  "promoted": false,
+  "artifacts": {
+    "dataset": "C:\\Users\\Med Dhia Ben Aouiene\\Documents\\work\\pfe project\\pfe_backend\\ai\\ai_recommender\\data\\recommender_test.jsonl",
+    "evaluation_report": "C:\\Users\\Med Dhia Ben Aouiene\\Documents\\work\\pfe project\\pfe_backend\\ai\\ai_recommender\\data\\evaluation_report.json",
+    "optimizer_report": "C:\\Users\\Med Dhia Ben Aouiene\\Documents\\work\\pfe project\\pfe_backend\\ai\\ai_recommender\\data\\optimized_scoring.json",
+    "optimizer_env": "C:\\Users\\Med Dhia Ben Aouiene\\Documents\\work\\pfe project\\pfe_backend\\ai\\ai_recommender\\data\\optimized_scoring.env",
+    "promoted_env": null,
+    "real_feedback": "ai/ai_recommender/data/real_feedback.jsonl",
+    "real_feedback_path": "C:\\Users\\Med Dhia Ben Aouiene\\Documents\\work\\pfe project\\pfe_backend\\ai\\ai_recommender\\data\\real_feedback.jsonl",
+    "real_feedback_before": 1183,
+    "real_feedback_after": 1183,
+    "real_feedback_added": 0
+  }
+}

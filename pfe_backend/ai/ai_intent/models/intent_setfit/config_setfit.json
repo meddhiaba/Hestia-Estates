@@ -1,0 +1,9 @@
+{
+  "normalize_embeddings": false,
+  "labels": [
+    "BOOK",
+    "CANCEL",
+    "RESCHEDULE",
+    "UNKNOWN"
+  ]
+}

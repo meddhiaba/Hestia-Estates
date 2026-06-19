@@ -1,0 +1,232 @@
+{
+  "name": "google_calendar_busy_workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "google-calendar-busy",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "f3c0f8e6-6a21-4cb8-88f4-5d7e8b72a101",
+      "name": "Webhook - Google Calendar Busy",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -760,
+        0
+      ],
+      "webhookId": "hestia-google-calendar-busy"
+    },
+    {
+      "parameters": {
+        "jsCode": "const headers = $json.headers || {};\nconst body = $json.body && typeof $json.body === 'object' ? $json.body : $json;\n\nconst pickHeader = (name) => {\n  const lowerName = String(name || '').toLowerCase();\n  for (const [key, value] of Object.entries(headers)) {\n    if (String(key).toLowerCase() === lowerName) return String(Array.isArray(value) ? value[0] : value || '').trim();\n  }\n  return '';\n};\n\nconst parseIso = (value) => {\n  const text = String(value || '').trim();\n  if (!text) return null;\n  const parsed = new Date(text);\n  if (Number.isNaN(parsed.getTime())) return null;\n  return parsed.toISOString();\n};\n\nconst expectedKey = String($env.N8N_INTEGRATION_KEY || '').trim();\nconst providedKey = pickHeader('x-integration-key');\n\nif (expectedKey && providedKey !== expectedKey) {\n  return [{\n    json: {\n      ok: false,\n      statusCode: 401,\n      body: {\n        success: false,\n        message: 'Unauthorized',\n      },\n    },\n  }];\n}\n\nconst calendarId = String(body.calendarId || body.calendar_id || $env.N8N_GOOGLE_CALENDAR_ID || 'primary').trim();\nconst from = parseIso(body.from);\nconst to = parseIso(body.to);\nconst timezone = String(body.timezone || body.time_zone || $env.BOOKING_TIMEZONE || 'Africa/Tunis').trim() || 'Africa/Tunis';\nconst agentId = String(body.agentId || body.agent_id || '').trim();\n\nif (!calendarId) {\n  return [{\n    json: {\n      ok: false,\n      statusCode: 400,\n      body: {\n        success: false,\n        message: 'Missing calendarId',\n      },\n    },\n  }];\n}\n\nif (!from || !to) {\n  return [{\n    json: {\n      ok: false,\n      statusCode: 400,\n      body: {\n        success: false,\n        message: 'Missing or invalid from/to range',\n      },\n    },\n  }];\n}\n\nif (new Date(to).getTime() <= new Date(from).getTime()) {\n  return [{\n    json: {\n      ok: false,\n      statusCode: 400,\n      body: {\n        success: false,\n        message: 'Invalid range: to must be after from',\n      },\n    },\n  }];\n}\n\nreturn [{\n  json: {\n    ok: true,\n    statusCode: 200,\n    agentId,\n    calendarId,\n    from,\n    to,\n    timezone,\n  },\n}];"
+      },
+      "id": "f9ef04bb-1bea-4b84-bc10-c3fbc9a39d22",
+      "name": "Validate Busy Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{$json.ok}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "id": "request-is-valid"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2f0c0185-b74e-4d45-8bfc-4fd4464c2d79",
+      "name": "Request Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{'https://www.googleapis.com/calendar/v3/freeBusy'}}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{({ timeMin: $node['Validate Busy Request'].json.from, timeMax: $node['Validate Busy Request'].json.to, timeZone: $node['Validate Busy Request'].json.timezone, items: [{ id: $node['Validate Busy Request'].json.calendarId }] })}}",
+        "options": {}
+      },
+      "id": "a34b360a-e588-4b3e-a175-b6b17dbe41cb",
+      "name": "Fetch Google Busy Slots",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -40,
+        -80
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "continueOnFail": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "replace-me",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const request = $node['Validate Busy Request'].json || {};\nconst response = $json || {};\nconst calendarId = String(request.calendarId || 'primary');\n\nconst errorMessage = String(response.message || response.description || response.error?.message || response.error || '').trim();\nif (errorMessage && !response.calendars) {\n  return [{\n    json: {\n      statusCode: 502,\n      body: {\n        success: false,\n        message: errorMessage || 'Google Calendar lookup failed',\n      },\n    },\n  }];\n}\n\nconst calendars = response.calendars || response.data?.calendars || null;\nif (!calendars || typeof calendars !== 'object') {\n  return [{\n    json: {\n      statusCode: 502,\n      body: {\n        success: false,\n        message: 'Google Calendar lookup failed',\n      },\n    },\n  }];\n}\n\nconst busySource = (calendars[calendarId] && calendars[calendarId].busy) || (calendars.primary && calendars.primary.busy) || [];\nconst busy = busySource\n  .map((entry) => ({\n    start: String(entry?.start || '').trim(),\n    end: String(entry?.end || '').trim(),\n  }))\n  .filter((entry) => entry.start && entry.end);\n\nreturn [{\n  json: {\n    statusCode: 200,\n    body: {\n      success: true,\n      busy,\n    },\n  },\n}];"
+      },
+      "id": "0c2d85b2-682f-49f2-bf30-5413a3c83d59",
+      "name": "Normalize Busy Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        200,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{$json.body}}",
+        "options": {
+          "responseCode": "={{$json.statusCode || 400}}"
+        }
+      },
+      "id": "44c0aa32-71d8-434f-a7f2-2830ffcd3a90",
+      "name": "Respond Busy Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -40,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{$json.body}}",
+        "options": {
+          "responseCode": "={{$json.statusCode || 200}}"
+        }
+      },
+      "id": "ad1d9f19-3f40-4638-82a2-2335bbcb6378",
+      "name": "Respond Busy Result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        -80
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook - Google Calendar Busy": {
+      "main": [
+        [
+          {
+            "node": "Validate Busy Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Busy Request": {
+      "main": [
+        [
+          {
+            "node": "Request Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Valid?": {
+      "main": [
+        [
+          {
+            "node": "Fetch Google Busy Slots",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Busy Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Google Busy Slots": {
+      "main": [
+        [
+          {
+            "node": "Normalize Busy Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Busy Response": {
+      "main": [
+        [
+          {
+            "node": "Respond Busy Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {},
+  "versionId": "7d2fd97b-5db0-462c-9e13-4d4cb4a2b133",
+  "meta": {
+    "instanceId": "replace-me"
+  },
+  "id": "google-calendar-busy-workflow",
+  "tags": []
+}

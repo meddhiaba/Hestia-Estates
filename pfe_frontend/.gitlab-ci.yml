@@ -1,0 +1,62 @@
+default:
+  image: node:20-bookworm
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - .npm/
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+
+stages:
+  - test
+  - build
+  - deploy
+  - secret-detection
+
+variables:
+  NPM_CONFIG_CACHE: .npm
+  SECRET_DETECTION_ENABLED: "true"
+
+frontend_lint:
+  stage: test
+  script:
+    - npm run lint
+
+frontend_test:
+  stage: test
+  script:
+    - npm run test
+
+frontend_build:
+  stage: build
+  needs:
+    - frontend_lint
+    - frontend_test
+  script:
+    - npm run build
+
+frontend_deploy:
+  stage: deploy
+  image: curlimages/curl:8.8.0
+  before_script: []
+  needs:
+    - frontend_build
+  script:
+    - test -n "$VERCEL_DEPLOY_HOOK_URL"
+    - curl --fail --silent --show-error -X POST "$VERCEL_DEPLOY_HOOK_URL"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $VERCEL_DEPLOY_HOOK_URL'
+      when: on_success
+    - when: never
+
+include:
+  - template: Security/SAST.gitlab-ci.yml
+  - template: Security/Secret-Detection.gitlab-ci.yml
+
+sast:
+  stage: test
+
+secret_detection:
+  stage: secret-detection

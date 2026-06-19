@@ -1,0 +1,148 @@
+{
+  "generated_at": "2026-05-31T17:10:32.662406+00:00",
+  "dataset": "C:\\Users\\Med Dhia Ben Aouiene\\Documents\\work\\pfe project\\pfe_backend\\ai\\ai_recommender\\data\\recommender_test.jsonl",
+  "seed": 17,
+  "trials": 120,
+  "dataset_breakdown": {
+    "synthetic_rows": 300,
+    "real_feedback_rows": 1183,
+    "merged_rows": 1483
+  },
+  "merged_dataset": "C:\\Users\\Med Dhia Ben Aouiene\\Documents\\work\\pfe project\\pfe_backend\\ai\\ai_recommender\\data\\recommender_merged_eval.jsonl",
+  "best_objective": 0.907388806919671,
+  "summary": {
+    "total_cases": 1483,
+    "mode_accuracy": 0.8442346594740391,
+    "filter_accuracy": 0.8459016393442623,
+    "missing_fields_recall": 0.8985507246376812,
+    "top_hit_rate": 0.8743055555555556,
+    "min_items_rate": 0.8430555555555556,
+    "avg_latency_ms": 11.351032029401381,
+    "p95_latency_ms": 22.6453300070716,
+    "locales": {
+      "en": {
+        "count": 598,
+        "mode_accuracy": 0.9749163879598662,
+        "avg_latency_ms": 10.60850986648066
+      },
+      "fr": {
+        "count": 441,
+        "mode_accuracy": 0.7392290249433107,
+        "avg_latency_ms": 11.601390475404603
+      },
+      "ar": {
+        "count": 444,
+        "mode_accuracy": 0.7725225225225225,
+        "avg_latency_ms": 12.102428828363479
+      }
+    },
+    "scenario_slices": {
+      "typo_en": {
+        "count": 1,
+        "mode_accuracy": 1.0,
+        "filter_accuracy": 1.0,
+        "top_hit_rate": 1.0,
+        "avg_latency_ms": 8.35609997739084
+      },
+      "human_noisy_en": {
+        "count": 11,
+        "mode_accuracy": 0.8181818181818182,
+        "filter_accuracy": 0.8285714285714286,
+        "top_hit_rate": 0.8181818181818182,
+        "avg_latency_ms": 9.168563638178801
+      },
+      "codeswitch_en": {
+        "count": 13,
+        "mode_accuracy": 1.0,
+        "filter_accuracy": 1.0,
+        "top_hit_rate": 1.0,
+        "avg_latency_ms": 10.762500001314597
+      },
+      "multilingual_clean": {
+        "count": 133,
+        "mode_accuracy": 1.0,
+        "filter_accuracy": 1.0,
+        "top_hit_rate": 1.0,
+        "avg_latency_ms": 11.670108269672506
+      },
+      "followup_clarification": {
+        "count": 113,
+        "mode_accuracy": 0.9557522123893806,
+        "filter_accuracy": 1.0,
+        "top_hit_rate": 1.0,
+        "avg_latency_ms": 23.053314159232794
+      }
+    }
+  },
+  "weighted_metrics": {
+    "mode_accuracy": 0.8219147035689068,
+    "filter_accuracy": 0.8244209564268148,
+    "missing_fields_recall": 0.8985507246376812,
+    "top_hit_rate": 0.8432885136684256
+  },
+  "locale_quality": {
+    "ar": {
+      "mode_accuracy": 0.7725225225225225,
+      "filter_accuracy": 0.7787545787545788,
+      "top_hit_rate": 0.8313817330210773
+    },
+    "fr": {
+      "mode_accuracy": 0.7392290249433107,
+      "filter_accuracy": 0.7350553505535056,
+      "top_hit_rate": 0.7892271662763466
+    },
+    "en": {
+      "mode_accuracy": 0.9749163879598662,
+      "filter_accuracy": 0.9762803234501348,
+      "top_hit_rate": 0.9675767918088737
+    }
+  },
+  "weights": {
+    "transaction_match": 30.5463,
+    "transaction_mismatch": -22.0699,
+    "type_match": 32.1176,
+    "type_mismatch": -8.748,
+    "location_match": 48.0,
+    "location_alt_match": 22.7078,
+    "nearby_location": 24.115,
+    "location_mismatch": -8.4149,
+    "budget_fit": 41.2057,
+    "budget_near": 18.7239,
+    "budget_stretch": 11.2753,
+    "budget_far_penalty_scale": 35.6969,
+    "budget_candidate_close": 34.0,
+    "family_surface": 9.8552,
+    "family_surface_penalty": -5.8804,
+    "family_bathrooms": 9.3007,
+    "family_bathrooms_penalty": -6.0488,
+    "must_have_match_per_item": 7.6249,
+    "must_have_miss_penalty": -1.2416,
+    "query_match_per_token": 0.6461,
+    "query_match_cap": 2.0,
+    "freshness_cap": 4.9494
+  },
+  "base_weights": {
+    "transaction_match": 41.0,
+    "transaction_mismatch": -44.0,
+    "type_match": 19.0,
+    "type_mismatch": -9.0,
+    "location_match": 30.0,
+    "location_alt_match": 22.0,
+    "nearby_location": 12.0,
+    "location_mismatch": -5.0,
+    "budget_fit": 28.0,
+    "budget_near": 18.0,
+    "budget_stretch": 9.0,
+    "budget_far_penalty_scale": 36.0,
+    "budget_candidate_close": 22.0,
+    "family_surface": 8.0,
+    "family_surface_penalty": -6.0,
+    "family_bathrooms": 5.0,
+    "family_bathrooms_penalty": -4.0,
+    "must_have_match_per_item": 3.5,
+    "must_have_miss_penalty": -4.0,
+    "query_match_per_token": 1.35,
+    "query_match_cap": 8.0,
+    "freshness_cap": 2.5
+  }
+}

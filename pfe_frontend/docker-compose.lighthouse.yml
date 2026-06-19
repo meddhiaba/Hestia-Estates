@@ -1,0 +1,31 @@
+services:
+  frontend:
+    build:
+      context: ./pfe_frontend
+      dockerfile: Dockerfile
+      target: runner
+      args:
+        NEXT_PUBLIC_API_URL: "/api"
+        API_PROXY_TARGET: "http://backend:3001/api"
+        NEXT_PUBLIC_TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-Hestia_Estates_Bot}
+        NEXT_PUBLIC_RECAPTCHA_SITE_KEY: ${NEXT_PUBLIC_RECAPTCHA_SITE_KEY:-}
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+        NEXT_PUBLIC_STORAGE_PROVIDER: ${NEXT_PUBLIC_STORAGE_PROVIDER:-local}
+        NEXT_PUBLIC_STORAGE_BASE_URL: ${NEXT_PUBLIC_STORAGE_BASE_URL:-http://localhost:3001/uploads/properties}
+    environment:
+      NODE_ENV: production
+      TZ: ${TZ:-Africa/Tunis}
+      API_URL: "http://backend:3001/api"
+      API_PROXY_TARGET: "http://backend:3001/api"
+      NEXT_PUBLIC_API_URL: "/api"
+      N8N_BASE_URL: ${N8N_BASE_URL:-http://localhost:5678}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-Hestia_Estates_Bot}
+      NEXT_PUBLIC_TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-Hestia_Estates_Bot}
+      NEXT_PUBLIC_RECAPTCHA_SITE_KEY: ${NEXT_PUBLIC_RECAPTCHA_SITE_KEY:-}
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+      RECAPTCHA_SECRET_KEY: ${RECAPTCHA_SECRET_KEY:-}
+      NEXT_PUBLIC_STORAGE_PROVIDER: ${NEXT_PUBLIC_STORAGE_PROVIDER:-local}
+      NEXT_PUBLIC_STORAGE_BASE_URL: ${NEXT_PUBLIC_STORAGE_BASE_URL:-http://localhost:3001/uploads/properties}
+      RECAPTCHA_ENABLED: ${RECAPTCHA_ENABLED:-false}
+      RECAPTCHA_ALLOW_DEV_BYPASS: ${RECAPTCHA_ALLOW_DEV_BYPASS:-true}
+    command: sh -c "npm ci --include=dev && npm run build && npm run start -- --hostname 0.0.0.0 --port 3000"

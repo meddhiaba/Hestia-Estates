@@ -1,0 +1,425 @@
+@import "tailwindcss";
+@import "@photo-sphere-viewer/core/index.css";
+@import "leaflet/dist/leaflet.css";
+
+@font-face {
+  font-family: "Font Awesome 6 Free";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/webfonts/fa-solid-900.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Font Awesome 6 Free";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/webfonts/fa-regular-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Font Awesome 6 Brands";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/webfonts/fa-brands-400.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light;
+  font-size: 18px;
+  --focus-width: 3px;
+  --focus-offset: 2px;
+
+  /* Hestia Estate light palette (Sleek & Clean) */
+  --surface: #fcfcfc;
+  --surface-2: #f4f4f5;
+  --card: #ffffff;
+  --foreground: #18181b;
+  --muted: #71717a;
+  --border: #e4e4e7;
+  --brand: #3f5a46;
+  --brand-2: #8f4f36;
+  --accent: #8f7440;
+  --ring: color-mix(in oklab, var(--brand) 42%, white);
+}
+
+:root[data-a11y-font="lg"] {
+  font-size: 20px;
+}
+
+:root[data-a11y-font="xl"] {
+  font-size: 22px;
+}
+
+:root[data-a11y-contrast="high"] {
+  --surface: #ffffff;
+  --surface-2: #f5f5f5;
+  --card: #ffffff;
+  --foreground: #000000;
+  --muted: #1f1f1f;
+  --border: #0f172a;
+  --ring: #2b2a28;
+}
+
+:root[data-theme="dark"][data-a11y-contrast="high"] {
+  --surface: #000000;
+  --surface-2: #111111;
+  --card: #111111;
+  --foreground: #ffffff;
+  --muted: #f1f5f9;
+  --border: #ffffff;
+  --ring: #f7f3ec;
+}
+
+:root[data-a11y-targets="big"] button.h-11,
+:root[data-a11y-targets="big"] a.h-11,
+:root[data-a11y-targets="big"] input.h-11,
+:root[data-a11y-targets="big"] select.h-11,
+:root[data-a11y-targets="big"] textarea.h-11 {
+  height: 3.25rem !important;
+}
+
+:root[data-a11y-targets="big"] button.h-12,
+:root[data-a11y-targets="big"] a.h-12 {
+  height: 3.5rem !important;
+}
+
+:root[data-a11y-targets="big"] button,
+:root[data-a11y-targets="big"] input,
+:root[data-a11y-targets="big"] select,
+:root[data-a11y-targets="big"] textarea {
+  font-size: 1rem;
+}
+
+:root[data-a11y-motion="reduce"] * {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-a11y-links="underline"] a {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+:root[data-a11y-spacing="relaxed"] body {
+  line-height: 1.85 !important;
+}
+
+:root[data-a11y-spacing="relaxed"] p,
+:root[data-a11y-spacing="relaxed"] li {
+  line-height: 1.95 !important;
+}
+
+:root[data-a11y-focus="thick"] {
+  --focus-width: 6px;
+  --focus-offset: 4px;
+}
+
+:root[data-a11y-focus="thick"] *:focus-visible {
+  outline-color: color-mix(in oklab, var(--brand) 60%, #000);
+}
+
+:root[data-a11y-reading-font="dyslexia"] body {
+  font-family: Arial, Verdana, "Segoe UI", sans-serif;
+  letter-spacing: 0.035em;
+  word-spacing: 0.12em;
+}
+
+:root[data-a11y-reading-font="dyslexia"] h1,
+:root[data-a11y-reading-font="dyslexia"] h2,
+:root[data-a11y-reading-font="dyslexia"] h3,
+:root[data-a11y-reading-font="dyslexia"] h4,
+:root[data-a11y-reading-font="dyslexia"] h5,
+:root[data-a11y-reading-font="dyslexia"] h6,
+:root[data-a11y-reading-font="dyslexia"] .font-heading {
+  font-family: Arial, Verdana, "Segoe UI", sans-serif;
+  letter-spacing: 0.01em;
+}
+
+:root[data-a11y-highlight="interactive"] a,
+:root[data-a11y-highlight="interactive"] button,
+:root[data-a11y-highlight="interactive"] input,
+:root[data-a11y-highlight="interactive"] select,
+:root[data-a11y-highlight="interactive"] textarea,
+:root[data-a11y-highlight="interactive"] [role="button"],
+:root[data-a11y-highlight="interactive"] [tabindex]:not([tabindex="-1"]) {
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--brand) 35%, transparent);
+}
+
+:root[data-a11y-guide="on"] body::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 45vh;
+  height: 3rem;
+  pointer-events: none;
+  z-index: 2147483000;
+  background: color-mix(in oklab, var(--accent) 18%, transparent);
+  border-top: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+}
+
+:root[data-a11y-color="grayscale"] body > :not([data-a11y-preserve-color]) {
+  filter: grayscale(1);
+}
+
+:root[data-a11y-effects="quiet"] * {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+:root[data-a11y-effects="quiet"] [class*="backdrop-blur"] {
+  backdrop-filter: none !important;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Hestia Estate dark palette (Premium Charcoal) */
+  --surface: #09090b;
+  --surface-2: #18181b;
+  --card: #121214;
+  --foreground: #fafafa;
+  --muted: #a1a1aa;
+  --border: #27272a;
+  --brand: #658c6e;
+  --brand-2: #e09d80;
+  --accent: #e5cd8d;
+  --ring: color-mix(in oklab, var(--accent) 40%, black);
+}
+
+@theme inline {
+  --color-background: var(--surface);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-accent: var(--accent);
+  --color-ring: var(--ring);
+}
+
+body {
+  background: var(--surface);
+  color: var(--foreground);
+  font-family: var(--font-body), "Inter", "Segoe UI", sans-serif;
+  letter-spacing: 0.002em;
+  top: 0 !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-heading {
+  font-family: var(--font-heading), "Times New Roman", serif;
+  letter-spacing: -0.012em;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--brand) 28%, transparent);
+  color: var(--foreground);
+}
+
+*:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: var(--focus-offset);
+}
+
+.range-slider .range-input {
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.range-slider .range-input::-webkit-slider-thumb {
+  pointer-events: auto;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 2px solid color-mix(in oklab, var(--brand) 70%, black);
+  box-shadow: 0 6px 18px rgba(43, 42, 40, 0.18);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.range-slider .range-input:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 6px var(--ring), 0 10px 25px rgba(43, 42, 40, 0.18);
+}
+
+.range-slider .range-input::-moz-range-thumb {
+  pointer-events: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 2px solid color-mix(in oklab, var(--brand) 70%, black);
+  box-shadow: 0 6px 18px rgba(43, 42, 40, 0.18);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.range-slider .range-input:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 6px var(--ring), 0 10px 25px rgba(43, 42, 40, 0.18);
+}
+
+.range-slider .range-input-min {
+  z-index: 20;
+}
+
+.range-slider .range-input-max {
+  z-index: 10;
+}
+
+@keyframes ui-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ui-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[dir="rtl"] body {
+  direction: rtl;
+}
+
+.goog-te-banner-frame.skiptranslate,
+#goog-gt-tt {
+  display: none !important;
+}
+
+.dashboard-theme {
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+:root[data-theme="dark"] .dashboard-theme main {
+  background-color: var(--surface);
+}
+
+:root[data-theme="dark"] .dashboard-theme .bg-white,
+:root[data-theme="dark"] .dashboard-theme .\[\&\>div\]\:bg-white > div {
+  background-color: var(--card);
+}
+
+:root[data-theme="dark"] .dashboard-theme .bg-gray-50,
+:root[data-theme="dark"] .dashboard-theme .bg-slate-50,
+:root[data-theme="dark"] .dashboard-theme .\[\&\>div\]\:bg-gray-50 > div {
+  background-color: var(--surface-2);
+}
+
+:root[data-theme="dark"] .dashboard-theme .bg-gray-50\/80 {
+  background-color: color-mix(in oklab, var(--surface-2) 80%, transparent);
+}
+
+:root[data-theme="dark"] .dashboard-theme .bg-gray-100,
+:root[data-theme="dark"] .dashboard-theme .bg-slate-100,
+:root[data-theme="dark"] .dashboard-theme .file\:bg-gray-100::file-selector-button {
+  background-color: color-mix(in oklab, var(--surface-2) 84%, var(--surface));
+}
+
+:root[data-theme="dark"] .dashboard-theme .bg-gray-200,
+:root[data-theme="dark"] .dashboard-theme .bg-slate-200,
+:root[data-theme="dark"] .dashboard-theme .file\:bg-gray-200::file-selector-button {
+  background-color: color-mix(in oklab, var(--border) 70%, var(--surface-2));
+}
+
+:root[data-theme="dark"] .dashboard-theme .bg-gray-300 {
+  background-color: color-mix(in oklab, var(--border) 86%, var(--surface-2));
+}
+
+:root[data-theme="dark"] .dashboard-theme .bg-gray-900 {
+  background-color: color-mix(in oklab, var(--surface-2) 78%, black);
+}
+
+:root[data-theme="dark"] .dashboard-theme .border-gray-100,
+:root[data-theme="dark"] .dashboard-theme .border-gray-200,
+:root[data-theme="dark"] .dashboard-theme .border-gray-300,
+:root[data-theme="dark"] .dashboard-theme .border-gray-900,
+:root[data-theme="dark"] .dashboard-theme .border-slate-200,
+:root[data-theme="dark"] .dashboard-theme .\[\&\>div\]\:border-gray-200 > div,
+:root[data-theme="dark"] .dashboard-theme .\[\&_select\]\:border-gray-200 select {
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .dashboard-theme .text-gray-400,
+:root[data-theme="dark"] .dashboard-theme .text-gray-500,
+:root[data-theme="dark"] .dashboard-theme .text-gray-600,
+:root[data-theme="dark"] .dashboard-theme .text-slate-500,
+:root[data-theme="dark"] .dashboard-theme .\[\&_label\]\:text-gray-600 label {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .dashboard-theme .text-gray-700,
+:root[data-theme="dark"] .dashboard-theme .text-gray-800,
+:root[data-theme="dark"] .dashboard-theme .text-gray-900,
+:root[data-theme="dark"] .dashboard-theme .text-slate-700 {
+  color: var(--foreground);
+}
+
+:root[data-theme="dark"] .dashboard-theme .hover\:bg-white:hover,
+:root[data-theme="dark"] .dashboard-theme .hover\:bg-gray-50:hover,
+:root[data-theme="dark"] .dashboard-theme .hover\:bg-gray-100:hover,
+:root[data-theme="dark"] .dashboard-theme .hover\:bg-gray-200:hover {
+  background-color: var(--surface-2);
+}
+
+:root[data-theme="dark"] .dashboard-theme .hover\:bg-gray-800:hover {
+  background-color: color-mix(in oklab, var(--surface-2) 84%, black);
+}
+
+:root[data-theme="dark"] .dashboard-theme .hover\:border-gray-300:hover,
+:root[data-theme="dark"] .dashboard-theme .hover\:border-gray-400:hover,
+:root[data-theme="dark"] .dashboard-theme .focus\:border-gray-400:focus {
+  border-color: var(--brand);
+}
+
+:root[data-theme="dark"] .dashboard-theme .hover\:text-gray-600:hover,
+:root[data-theme="dark"] .dashboard-theme .hover\:text-gray-700:hover,
+:root[data-theme="dark"] .dashboard-theme .hover\:text-gray-900:hover {
+  color: var(--foreground);
+}
+
+:root[data-theme="dark"] .dashboard-theme .\[\&_select\]\:bg-white select,
+:root[data-theme="dark"] .dashboard-theme select,
+:root[data-theme="dark"] .dashboard-theme textarea,
+:root[data-theme="dark"] .dashboard-theme input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="submit"]):not([type="button"]) {
+  background-color: var(--surface);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+

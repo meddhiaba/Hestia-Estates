@@ -1,0 +1,104 @@
+﻿<%- include("../../partials/head", { title }) %>
+<%- include("../../partials/nav") %>
+
+<main id="main" class="container">
+  <div class="bo-layout">
+    <%- include("../../partials/sidebar") %>
+
+    <div class="grid">
+      <div class="card">
+        <div class="row" style="align-items:flex-start">
+          <div>
+            <h1 style="margin:0 0 6px 0;font-size:1.7rem;letter-spacing:-.02em">Archived Properties</h1>
+            <div class="muted">Soft-deleted properties (deleted_at is set).</div>
+          </div>
+          <div class="row" style="justify-content:flex-end">
+            <a class="btn" href="/backoffice/properties">Active properties</a>
+          </div>
+        </div>
+
+        <form method="get" class="grid" style="margin-top:14px">
+          <div class="grid grid-2">
+            <label>
+              <span class="muted" style="font-weight:700">Search</span>
+              <input name="search" value="<%= search %>" placeholder="Title, address..." />
+            </label>
+            <label>
+              <span class="muted" style="font-weight:700">Per page</span>
+              <select name="limit">
+                <% for (const n of [6, 12, 18, 24, 50]) { %>
+                  <option value="<%= n %>" <%= pagination.limit === n ? "selected" : "" %>><%= n %></option>
+                <% } %>
+              </select>
+            </label>
+          </div>
+          <div class="row" style="justify-content:flex-start">
+            <button class="btn btn-primary" type="submit">Apply</button>
+            <a class="btn" href="/backoffice/properties/archived">Reset</a>
+            <% if (success) { %>
+              <span class="pill success"><%= success %></span>
+            <% } %>
+            <% if (error) { %>
+              <span class="pill" style="background:#fee2e2;color:#991b1b;border-color:#fecaca"><%= error %></span>
+            <% } %>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Agent</th>
+              <th>Status</th>
+              <th>Deleted at</th>
+              <th style="width:200px">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (properties.length === 0) { %>
+              <tr><td colspan="5" class="muted" style="padding:18px">No archived properties found.</td></tr>
+            <% } %>
+            <% for (const p of properties) { %>
+              <tr>
+                <td>
+                  <div style="font-weight:800"><%= p.title %></div>
+                  <div class="muted" style="font-size:.95em"><%= p.address || "N/A" %></div>
+                </td>
+                <td class="muted">
+                  <% if (p.agent) { %>
+                    <%= p.agent.first_name %> <%= p.agent.last_name %>
+                  <% } else { %>
+                    N/A
+                  <% } %>
+                </td>
+                <td class="muted"><span class="pill"><%= p.offer_type %> - <%= p.status %></span></td>
+                <td class="muted"><%= p.deleted_at ? new Date(p.deleted_at).toLocaleString("en-TN") : "N/A" %></td>
+                <td>
+                  <form method="post" action="/backoffice/properties/<%= p.id %>/restore" onsubmit="return confirm('Restore this property?')" style="margin:0">
+                    <button class="btn" type="submit">Restore</button>
+                  </form>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <% if (pagination.totalPages > 1) { %>
+        <div class="card">
+          <div class="row">
+            <div class="muted">Page <strong style="color:var(--text)"><%= pagination.page %></strong> / <%= pagination.totalPages %></div>
+            <div class="row" style="justify-content:flex-end">
+              <a class="btn <%= pagination.hasPrevPage ? "" : "muted" %>" href="<%= pageHref(Math.max(1, pagination.page - 1)) %>" <%= pagination.hasPrevPage ? "" : "aria-disabled='true' style='pointer-events:none;opacity:.55'" %>>Previous</a>
+              <a class="btn btn-primary <%= pagination.hasNextPage ? "" : "muted" %>" href="<%= pageHref(Math.min(pagination.totalPages, pagination.page + 1)) %>" <%= pagination.hasNextPage ? "" : "aria-disabled='true' style='pointer-events:none;opacity:.55'" %>>Next</a>
+            </div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</main>
+
+<%- include("../../partials/footer") %>

@@ -1,0 +1,148 @@
+{
+  "generated_at": "2026-05-31T18:57:58.449624+00:00",
+  "dataset": "pfe_backend/ai/ai_recommender/data/recommender_focused_presentation.jsonl",
+  "seed": 17,
+  "trials": 180,
+  "dataset_breakdown": {
+    "synthetic_rows": 37,
+    "real_feedback_rows": 0,
+    "merged_rows": 37
+  },
+  "merged_dataset": "pfe_backend\\ai\\ai_recommender\\data\\recommender_focused_merged_eval.jsonl",
+  "best_objective": 0.93610083015247,
+  "summary": {
+    "total_cases": 37,
+    "mode_accuracy": 0.9459459459459459,
+    "filter_accuracy": 0.9545454545454546,
+    "missing_fields_recall": 0.0,
+    "top_hit_rate": 0.9459459459459459,
+    "min_items_rate": 0.9459459459459459,
+    "avg_latency_ms": 16.296343242346836,
+    "p95_latency_ms": 27.61079999618232,
+    "locales": {
+      "fr": {
+        "count": 8,
+        "mode_accuracy": 1.0,
+        "avg_latency_ms": 18.69386250473326
+      },
+      "ar": {
+        "count": 8,
+        "mode_accuracy": 1.0,
+        "avg_latency_ms": 20.456962494790787
+      },
+      "en": {
+        "count": 21,
+        "mode_accuracy": 0.9047619047619048,
+        "avg_latency_ms": 13.798004760506696
+      }
+    },
+    "scenario_slices": {
+      "typo_en": {
+        "count": 1,
+        "mode_accuracy": 1.0,
+        "filter_accuracy": 1.0,
+        "top_hit_rate": 1.0,
+        "avg_latency_ms": 8.814900007564574
+      },
+      "human_noisy_en": {
+        "count": 11,
+        "mode_accuracy": 0.8181818181818182,
+        "filter_accuracy": 0.8285714285714286,
+        "top_hit_rate": 0.8181818181818182,
+        "avg_latency_ms": 10.063818177017806
+      },
+      "codeswitch_en": {
+        "count": 0,
+        "mode_accuracy": 0.0,
+        "filter_accuracy": 0.0,
+        "top_hit_rate": 0.0,
+        "avg_latency_ms": 0.0
+      },
+      "multilingual_clean": {
+        "count": 5,
+        "mode_accuracy": 1.0,
+        "filter_accuracy": 1.0,
+        "top_hit_rate": 1.0,
+        "avg_latency_ms": 9.778019995428622
+      },
+      "followup_clarification": {
+        "count": 4,
+        "mode_accuracy": 1.0,
+        "filter_accuracy": 1.0,
+        "top_hit_rate": 1.0,
+        "avg_latency_ms": 14.772500006074551
+      }
+    }
+  },
+  "weighted_metrics": {
+    "mode_accuracy": 0.9473684210526316,
+    "filter_accuracy": 0.955223880597015,
+    "missing_fields_recall": 0.0,
+    "top_hit_rate": 0.9473684210526316
+  },
+  "locale_quality": {
+    "ar": {
+      "mode_accuracy": 1.0,
+      "filter_accuracy": 1.0,
+      "top_hit_rate": 1.0
+    },
+    "fr": {
+      "mode_accuracy": 1.0,
+      "filter_accuracy": 1.0,
+      "top_hit_rate": 1.0
+    },
+    "en": {
+      "mode_accuracy": 0.9047619047619048,
+      "filter_accuracy": 0.9166666666666666,
+      "top_hit_rate": 0.9047619047619048
+    }
+  },
+  "weights": {
+    "transaction_match": 47.6807,
+    "transaction_mismatch": -66.68,
+    "type_match": 24.8701,
+    "type_mismatch": -7.0605,
+    "location_match": 39.1148,
+    "location_alt_match": 22.9081,
+    "nearby_location": 25.2678,
+    "location_mismatch": -8.6244,
+    "budget_fit": 29.3116,
+    "budget_near": 28.1464,
+    "budget_stretch": 6.2538,
+    "budget_far_penalty_scale": 19.8158,
+    "budget_candidate_close": 26.3486,
+    "family_surface": 5.4387,
+    "family_surface_penalty": -6.6135,
+    "family_bathrooms": 5.4785,
+    "family_bathrooms_penalty": -3.6771,
+    "must_have_match_per_item": 3.6118,
+    "must_have_miss_penalty": -2.0353,
+    "query_match_per_token": 0.7995,
+    "query_match_cap": 5.5397,
+    "freshness_cap": 0.4619
+  },
+  "base_weights": {
+    "transaction_match": 41.0,
+    "transaction_mismatch": -44.0,
+    "type_match": 19.0,
+    "type_mismatch": -9.0,
+    "location_match": 30.0,
+    "location_alt_match": 22.0,
+    "nearby_location": 12.0,
+    "location_mismatch": -5.0,
+    "budget_fit": 28.0,
+    "budget_near": 18.0,
+    "budget_stretch": 9.0,
+    "budget_far_penalty_scale": 36.0,
+    "budget_candidate_close": 22.0,
+    "family_surface": 8.0,
+    "family_surface_penalty": -6.0,
+    "family_bathrooms": 5.0,
+    "family_bathrooms_penalty": -4.0,
+    "must_have_match_per_item": 3.5,
+    "must_have_miss_penalty": -4.0,
+    "query_match_per_token": 1.35,
+    "query_match_cap": 8.0,
+    "freshness_cap": 2.5
+  }
+}

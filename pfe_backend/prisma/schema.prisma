@@ -1,0 +1,590 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== ENUMS ====================
+
+enum AgentStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum AdminStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum PropertyStatus {
+  AVAILABLE
+  UNDER_OFFER
+  SOLD
+  RENTED
+}
+
+enum PropertyOfferType {
+  ACTIVE
+  SUSPENDED
+}
+
+enum PropertyTransactionType {
+  SALE
+  RENT
+}
+
+enum PropertyType {
+  APARTMENT
+  HOUSE
+  VILLA
+  LAND
+  COMMERCIAL
+}
+
+enum PropertyGouvernorate {
+  ARIANA
+  BEJA
+  BEN_AROUS
+  BIZERTE
+  GABES
+  GAFSA
+  JENDOUBA
+  KAIROUAN
+  KASSERINE
+  KEBILI
+  KEF
+  MAHDIA
+  MANOUBA
+  MEDENINE
+  MONASTIR
+  NABEUL
+  SFAX
+  SIDI_BOUZID
+  SILIANA
+  SOUSSE
+  TATAOUINE
+  TOZEUR
+  TUNIS
+  ZAGHOUAN
+}
+
+enum MessageSenderType {
+  CLIENT
+  BOT
+}
+
+enum PasswordResetRole {
+  CLIENT
+  ADMIN
+  AGENT
+}
+
+enum EmailVerificationPurpose {
+  SIGNUP
+  LOGIN
+  PASSWORD_RESET
+}
+
+enum PropertyMediaKind {
+  IMAGE_2D
+  IMAGE_3D
+  IMAGE_360
+  VIDEO
+  FLOOR_PLAN
+}
+
+enum PropertyMediaArea {
+  EXTERIOR
+  LIVING_ROOM
+  DINING_ROOM
+  KITCHEN
+  MASTER_BEDROOM
+  BEDROOM
+  BATHROOM
+  GARAGE
+  GARDEN
+  BALCONY
+  TERRACE
+  HALLWAY
+  STAIRCASE
+  BASEMENT
+  ROOF
+  OFFICE
+  OTHER
+}
+
+enum QuestionType {
+  TEXT
+  TEXTAREA
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+}
+
+// ==================== MODELS ====================
+
+model TelegramStartToken {
+  id                      String   @id @default(uuid())
+  token                   String   @unique @db.VarChar(64)
+  client_id               String
+  property_id             String
+  expires_at              DateTime
+  consumed_at             DateTime?
+  consumed_by_chat_id     String?  @db.VarChar(64)
+  consumed_by_telegram_id String?  @db.VarChar(64)
+  metadata                Json?
+  created_at              DateTime @default(now())
+  updated_at              DateTime @updatedAt
+
+  @@index([expires_at])
+  @@index([client_id, property_id])
+}
+
+model Agent {
+  id                  String      @id @default(uuid())
+  first_name          String
+  last_name           String
+  email               String      @unique
+  phone               String?
+  profile_photo_url   String?
+  password_hash       String?
+  google_calendar_id  String?
+  working_days        Int[]
+  working_hours_start DateTime?   @db.Time
+  working_hours_end   DateTime?   @db.Time
+  timezone            String?
+  status              AgentStatus @default(ACTIVE)
+  last_login          DateTime?
+  deleted_at          DateTime?
+
+  properties   Property[]
+  appointments Appointment[]
+  reviews      AgentReview[]
+  reset_tokens PasswordResetToken[]
+
+  @@map("agents")
+}
+
+model Admin {
+  id             String      @id @default(uuid())
+  email          String      @unique
+  password_hash  String
+  is_super_admin Boolean     @default(false)
+  status         AdminStatus @default(ACTIVE)
+  created_at     DateTime    @default(now())
+  last_login     DateTime?
+
+  audit_logs   AuditLog[]
+  reset_tokens PasswordResetToken[]
+
+  @@map("admins")
+}
+
+model AuditLog {
+  id              String   @id @default(uuid())
+
+  // Main audit identity
+  action          String
+  target_resource String
+  target_id       String?
+
+  // Admin-friendly display fields
+  summary         String?
+  severity        String   @default("INFO") // INFO | WARNING | CRITICAL
+  actor_type      String   @default("ADMIN") // ADMIN | AGENT | CLIENT | SYSTEM
+
+  // Maintenance / technician fields
+  ip_address      String?
+  user_agent      String?
+
+  // Structured technical payloads
+  changes         Json?
+  metadata        Json?
+
+  // Actor relation
+  admin_id        String?
+  admin           Admin?   @relation(fields: [admin_id], references: [id], onDelete: SetNull)
+
+  timestamp       DateTime @default(now())
+
+  @@index([action])
+  @@index([target_resource])
+  @@index([target_id])
+  @@index([admin_id])
+  @@index([timestamp])
+  @@index([severity])
+  @@index([actor_type])
+
+  @@map("audit_logs")
+}
+
+model Property {
+  id               String                  @id @default(uuid())
+  title            String
+  description      String?
+  offer_type       PropertyOfferType       @default(ACTIVE)
+  transaction_type PropertyTransactionType @default(SALE)
+  type             PropertyType            @default(APARTMENT)
+  price            Decimal                 @db.Decimal(12, 2)
+  address          String?
+  location_coords  Json?
+  features         Json?
+  status           PropertyStatus          @default(AVAILABLE)
+  gouvernorats     PropertyGouvernorate?
+  bathrooms        Int?
+  number_floors    Int?
+  surface          Decimal?                @db.Decimal(10, 2)
+  created_at       DateTime                @default(now())
+  updated_at       DateTime                @updatedAt
+  deleted_at       DateTime?
+
+  has_questionnaire Boolean @default(false)
+  questionnaire     PropertyQuestionnaire?
+
+  agent_id String
+
+  agent        Agent           @relation(fields: [agent_id], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+  reviews      PropertyReview[]
+  media_items  PropertyMedia[]
+  conversations Conversation[]
+  favorite_by_clients ClientFavoriteProperty[]
+  search_events ClientSearchEvent[]
+  questionnaire_submissions QuestionnaireSubmission[]
+
+  @@index([agent_id])
+  @@index([offer_type])
+  @@index([transaction_type])
+  @@index([type])
+  @@index([status])
+  @@index([gouvernorats])
+  @@index([price])
+  @@index([surface])
+  @@index([created_at])
+  @@map("properties")
+}
+
+model PropertyQuestionnaire {
+  id           String   @id @default(uuid())
+  property_id  String   @unique
+  max_questions Int      @default(10)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  property Property @relation(fields: [property_id], references: [id], onDelete: Cascade)
+  questions Question[]
+
+  @@map("property_questionnaires")
+}
+
+model Question {
+  id               String       @id @default(uuid())
+  questionnaire_id String
+  text             String
+  type             QuestionType
+  is_required      Boolean      @default(false)
+  order_index      Int
+
+  questionnaire PropertyQuestionnaire @relation(fields: [questionnaire_id], references: [id], onDelete: Cascade)
+  options       QuestionOption[]
+  answers       Answer[]
+
+  @@index([questionnaire_id])
+  @@map("questions")
+}
+
+model QuestionOption {
+  id          String @id @default(uuid())
+  question_id String
+  text        String
+  order_index Int
+
+  question Question @relation(fields: [question_id], references: [id], onDelete: Cascade)
+
+  @@index([question_id])
+  @@map("question_options")
+}
+
+model QuestionnaireSubmission {
+  id            String   @id @default(uuid())
+  client_id     String
+  property_id   String
+  appointment_id String?
+  created_at    DateTime @default(now())
+
+  client      Client      @relation(fields: [client_id], references: [id], onDelete: Cascade)
+  property    Property    @relation(fields: [property_id], references: [id], onDelete: Cascade)
+  appointment Appointment? @relation(fields: [appointment_id], references: [id], onDelete: SetNull)
+
+  answers Answer[]
+
+  @@index([client_id])
+  @@index([property_id])
+  @@index([appointment_id])
+  @@map("questionnaire_submissions")
+}
+
+model Answer {
+  id              String   @id @default(uuid())
+  submission_id   String
+  question_id     String
+
+  // for TEXT / TEXTAREA
+  text_value      String?
+
+  // for SINGLE_CHOICE
+  selected_option_id String?
+
+  // for MULTIPLE_CHOICE
+  selected_options_ids String[] // array of option IDs
+
+  submission QuestionnaireSubmission @relation(fields: [submission_id], references: [id], onDelete: Cascade)
+  question   Question                @relation(fields: [question_id], references: [id], onDelete: Cascade)
+
+  @@index([submission_id])
+  @@index([question_id])
+  @@map("answers")
+}
+
+model PropertyMedia {
+  id           String            @id @default(uuid())
+  property_id  String
+  storage_key  String
+  url          String
+  kind         PropertyMediaKind @default(IMAGE_2D)
+  area         PropertyMediaArea @default(OTHER)
+  room_label   String?
+  floor_number Int?
+  sort_order   Int               @default(0)
+  is_cover     Boolean           @default(false)
+  mime_type    String?
+  file_size    Int?
+  created_at   DateTime          @default(now())
+  updated_at   DateTime          @updatedAt
+
+  property Property @relation(fields: [property_id], references: [id], onDelete: Cascade)
+
+  @@index([property_id])
+  @@index([property_id, sort_order])
+  @@index([property_id, area])
+  @@index([property_id, kind])
+  @@map("property_media")
+}
+
+model Appointment {
+  id                String            @id @default(uuid())
+  start_time        DateTime
+  end_time          DateTime
+  status            AppointmentStatus @default(SCHEDULED)
+  google_event_id   String?
+  meet_link         String?
+  meet_code         String?
+  reminder_sent_24h Boolean           @default(false)
+  reminder_sent_12h Boolean           @default(false)
+  notes             String?
+  created_at        DateTime          @default(now())
+  updated_at        DateTime          @updatedAt
+  deleted_at        DateTime?
+
+  agent_id    String
+  client_id   String
+  property_id String
+
+ questionnaire_submissions QuestionnaireSubmission[]
+  agent           Agent           @relation(fields: [agent_id], references: [id], onDelete: Cascade)
+  client          Client          @relation(fields: [client_id], references: [id], onDelete: Cascade)
+  property        Property        @relation(fields: [property_id], references: [id], onDelete: Cascade)
+  agent_review    AgentReview?    @relation("AgentReviewAppointment")
+  property_review PropertyReview? @relation("PropertyReviewAppointment")
+
+  @@map("appointments")
+}
+
+model Client {
+  id             String   @id @default(uuid())
+  telegram_id    String?  @unique
+  first_name     String
+  last_name      String
+  phone          String?
+  email          String?  @unique
+  profile_photo_url String?
+  password_hash  String?
+  created_at     DateTime @default(now())
+  deleted_at     DateTime?
+
+  questionnaire_submissions QuestionnaireSubmission[]
+
+  appointments     Appointment[]
+  conversations    Conversation[]
+  agent_reviews    AgentReview[]
+  property_reviews PropertyReview[]
+  reset_tokens     PasswordResetToken[]
+  favorite_properties ClientFavoriteProperty[]
+  search_events ClientSearchEvent[]
+
+  @@map("clients")
+}
+
+model ClientFavoriteProperty {
+  id          String   @id @default(uuid())
+  client_id   String
+  property_id String
+  created_at  DateTime @default(now())
+
+  client   Client   @relation(fields: [client_id], references: [id], onDelete: Cascade)
+  property Property @relation(fields: [property_id], references: [id], onDelete: Cascade)
+
+  @@unique([client_id, property_id])
+  @@index([client_id, created_at])
+  @@index([property_id])
+  @@map("client_favorite_properties")
+}
+
+model ClientSearchEvent {
+  id               String                  @id @default(uuid())
+  client_id        String
+  event_type       String                  @db.VarChar(32)
+  property_id      String?
+  search_text      String?                 @db.VarChar(255)
+  transaction_type PropertyTransactionType?
+  type             PropertyType?
+  gouvernorats     PropertyGouvernorate?
+  min_price        Decimal?                @db.Decimal(12, 2)
+  max_price        Decimal?                @db.Decimal(12, 2)
+  created_at       DateTime                @default(now())
+
+  client   Client   @relation(fields: [client_id], references: [id], onDelete: Cascade)
+  property Property? @relation(fields: [property_id], references: [id], onDelete: Cascade)
+
+  @@index([client_id, created_at])
+  @@index([client_id, event_type])
+  @@index([property_id])
+  @@map("client_search_events")
+}
+
+model Conversation {
+  id                  String   @id @default(uuid())
+  telegram_chat       String?  // ✅ ADDED
+  workflow_state      Json?
+  last_interaction_at DateTime @default(now())
+
+  client_id   String
+  property_id String? // ✅ ADDED
+  created_at DateTime @default(now())
+  deleted_at DateTime?
+
+  client   Client    @relation(fields: [client_id], references: [id], onDelete: Cascade)
+  property Property? @relation(fields: [property_id], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@map("conversations")
+}
+
+model Message {
+  id          String            @id @default(uuid())
+  sender_type MessageSenderType
+  content     String
+  is_read     Boolean           @default(false)
+  created_at  DateTime          @default(now())
+
+  conversation_id String
+
+  conversation Conversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
+
+  @@map("messages")
+}
+
+model PasswordResetToken {
+  id           String            @id @default(uuid())
+  role         PasswordResetRole
+  token_hash   String            @unique
+  expires_at   DateTime
+  used_at      DateTime?
+  created_at   DateTime          @default(now())
+  requested_ip String?
+  user_agent   String?
+
+  client_id String?
+  admin_id  String?
+  agent_id  String?
+
+  client Client? @relation(fields: [client_id], references: [id], onDelete: Cascade)
+  admin  Admin?  @relation(fields: [admin_id], references: [id], onDelete: Cascade)
+  agent  Agent?  @relation(fields: [agent_id], references: [id], onDelete: Cascade)
+
+  @@index([role, expires_at])
+  @@index([client_id])
+  @@index([admin_id])
+  @@index([agent_id])
+  @@map("password_reset_tokens")
+}
+
+model EmailVerificationCode {
+  id           String                   @id @default(uuid())
+  purpose      EmailVerificationPurpose
+  email        String
+  code_hash    String
+  expires_at   DateTime
+  used_at      DateTime?
+  attempts     Int                      @default(0)
+  metadata     Json?
+  created_at   DateTime                 @default(now())
+  requested_ip String?
+  user_agent   String?
+
+  @@index([email, purpose, created_at])
+  @@index([purpose, expires_at])
+  @@map("email_verification_codes")
+}
+
+model AgentReview {
+  id         String   @id @default(uuid())
+  score      Int
+  comment    String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  client_id      String
+  agent_id       String
+  appointment_id String? @unique
+
+  client      Client       @relation(fields: [client_id], references: [id], onDelete: Cascade)
+  agent       Agent        @relation(fields: [agent_id], references: [id], onDelete: Cascade)
+  appointment Appointment? @relation("AgentReviewAppointment", fields: [appointment_id], references: [id], onDelete: SetNull)
+
+  @@unique([client_id, agent_id])
+  @@index([agent_id])
+  @@index([client_id])
+  @@map("agent_reviews")
+}
+
+model PropertyReview {
+  id         String   @id @default(uuid())
+  score      Int
+  comment    String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  client_id      String
+  property_id    String
+  appointment_id String? @unique
+
+  client      Client       @relation(fields: [client_id], references: [id], onDelete: Cascade)
+  property    Property     @relation(fields: [property_id], references: [id], onDelete: Cascade)
+  appointment Appointment? @relation("PropertyReviewAppointment", fields: [appointment_id], references: [id], onDelete: SetNull)
+
+  @@unique([client_id, property_id])
+  @@index([property_id])
+  @@index([client_id])
+  @@map("property_reviews")
+}

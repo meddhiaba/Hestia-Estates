@@ -1,0 +1,169 @@
+<%- include("../../partials/head", { title }) %>
+<%- include("../../partials/nav") %>
+
+<main id="main" class="container">
+  <div class="bo-layout">
+    <%- include("../../partials/sidebar") %>
+
+    <div class="grid">
+      <div class="card">
+        <div class="row" style="align-items:flex-start">
+          <div>
+            <h1 style="margin:0 0 6px 0;font-size:1.7rem;letter-spacing:-.02em"><%= mode === "create" ? "New property" : "Edit property" %></h1>
+            <div class="muted"><%= mode === "create" ? "Create a new property listing." : "Update this property." %></div>
+            <% if (property) { %>
+              <div class="muted" style="margin-top:6px">ID: <span style="font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"><%= property.id %></span></div>
+            <% } %>
+          </div>
+          <div class="row" style="justify-content:flex-end">
+            <a class="btn" href="/backoffice/properties">Back</a>
+          </div>
+        </div>
+      </div>
+
+      <% if (error) { %>
+        <div class="card">
+          <div class="pill warn">Error: <%= error %></div>
+        </div>
+      <% } %>
+
+      <form class="grid" method="post" enctype="multipart/form-data" action="<%= mode === 'create' ? '/backoffice/properties/new' : '/backoffice/properties/' + property.id + '/edit' %>">
+        <div class="card grid grid-2">
+          <label>
+            <span class="muted" style="font-weight:700">Title *</span>
+            <input name="title" required value="<%= property?.title ?? '' %>" />
+          </label>
+          <label>
+            <span class="muted" style="font-weight:700">Price (TND) *</span>
+            <input name="price" required inputmode="decimal" value="<%= property?.price ?? '' %>" />
+          </label>
+          <label>
+            <span class="muted" style="font-weight:700">Agent *</span>
+            <% if (backofficeUser?.role === "AGENT") { %>
+              <input type="hidden" name="agent_id" value="<%= backofficeUser.agent.id %>" />
+              <input disabled value="<%= backofficeUser.agent.first_name %> <%= backofficeUser.agent.last_name %> (<%= backofficeUser.agent.email %>)" />
+            <% } else { %>
+              <select name="agent_id" required>
+                <option value="">Select agent</option>
+                <% for (const a of agents) { %>
+                  <option value="<%= a.id %>" <%= property?.agent_id === a.id ? "selected" : "" %>><%= a.first_name %> <%= a.last_name %> (<%= a.email %>)</option>
+                <% } %>
+              </select>
+            <% } %>
+          </label>
+          <label>
+            <span class="muted" style="font-weight:700">Governorate</span>
+            <select name="gouvernorats">
+              <option value="">N/A</option>
+              <% for (const g of enums.GOUVERNORATES) { %>
+                <option value="<%= g %>" <%= property?.gouvernorats === g ? "selected" : "" %>><%= g %></option>
+              <% } %>
+            </select>
+          </label>
+          <label>
+            <span class="muted" style="font-weight:700">Transaction</span>
+            <select name="transaction_type">
+              <% for (const t of enums.PROPERTY_TX) { %>
+                <option value="<%= t %>" <%= (property?.transaction_type ?? "SALE") === t ? "selected" : "" %>><%= t %></option>
+              <% } %>
+            </select>
+          </label>
+          <label>
+            <span class="muted" style="font-weight:700">Type</span>
+            <select name="type">
+              <% for (const t of enums.PROPERTY_TYPES) { %>
+                <option value="<%= t %>" <%= (property?.type ?? "APARTMENT") === t ? "selected" : "" %>><%= t %></option>
+              <% } %>
+            </select>
+          </label>
+          <label>
+            <span class="muted" style="font-weight:700">Offer type</span>
+            <select name="offer_type">
+              <% for (const t of enums.PROPERTY_OFFER_TYPES) { %>
+                <option value="<%= t %>" <%= (property?.offer_type ?? "ACTIVE") === t ? "selected" : "" %>><%= t %></option>
+              <% } %>
+            </select>
+          </label>
+          <label>
+            <span class="muted" style="font-weight:700">Status</span>
+            <select name="status">
+              <% for (const s of enums.PROPERTY_STATUSES) { %>
+                <option value="<%= s %>" <%= (property?.status ?? "AVAILABLE") === s ? "selected" : "" %>><%= s %></option>
+              <% } %>
+            </select>
+          </label>
+          <label style="grid-column:1 / -1">
+            <span class="muted" style="font-weight:700">Address</span>
+            <input name="address" value="<%= property?.address ?? '' %>" placeholder="Street, city..." />
+          </label>
+          <label style="grid-column:1 / -1">
+            <span class="muted" style="font-weight:700">Description</span>
+            <textarea name="description" placeholder="Optional"><%= property?.description ?? '' %></textarea>
+          </label>
+        </div>
+
+        <div class="card grid grid-2">
+          <label>
+            <span class="muted" style="font-weight:700">Surface (m²)</span>
+            <input name="surface" inputmode="decimal" value="<%= property?.surface ?? '' %>" />
+          </label>
+          <label>
+            <span class="muted" style="font-weight:700">Bathrooms</span>
+            <input name="bathrooms" inputmode="numeric" value="<%= property?.bathrooms ?? '' %>" />
+          </label>
+          <label>
+            <span class="muted" style="font-weight:700">Floors</span>
+            <input name="number_floors" inputmode="numeric" value="<%= property?.number_floors ?? '' %>" />
+          </label>
+          <div class="muted" style="align-self:end">Tip: JSON fields accept valid JSON or empty.</div>
+          <label style="grid-column:1 / -1">
+            <span class="muted" style="font-weight:700">Coordinates (JSON)</span>
+            <textarea name="location_coords" placeholder='{"lat":36.8065,"lng":10.1815}'><%= property?.location_coords ? JSON.stringify(property.location_coords, null, 2) : "" %></textarea>
+          </label>
+          <label style="grid-column:1 / -1">
+            <span class="muted" style="font-weight:700">Media (JSON)</span>
+            <textarea name="media" placeholder='[{"url":"https://...","type":"image","alt":"..."}]'><%= property?.media ? JSON.stringify(property.media, null, 2) : "" %></textarea>
+          </label>
+          <label style="grid-column:1 / -1">
+            <span class="muted" style="font-weight:700">Upload images</span>
+            <input type="file" name="images" accept="image/*" multiple />
+            <div class="muted" style="margin-top:6px">Tip: uploaded images are added to Media automatically.</div>
+            <% if (property?.media && Array.isArray(property.media) && property.media.length > 0) { %>
+              <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px">
+                <% for (const item of property.media.slice(0, 10)) { %>
+                  <%
+                    const url = (() => {
+                      if (typeof item === "string") return item;
+                      if (item && typeof item === "object") return item.url || item.src || "";
+                      return "";
+                    })();
+                  %>
+                  <% if (url) { %>
+                    <img class="thumb" src="<%= url %>" alt="Property image" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/assets/property-placeholder.svg';" />
+                  <% } %>
+                <% } %>
+              </div>
+            <% } %>
+          </label>
+          <label style="grid-column:1 / -1">
+            <span class="muted" style="font-weight:700">Features (JSON)</span>
+            <textarea name="features" placeholder='{"bedrooms":3,"parking":true}'><%= property?.features ? JSON.stringify(property.features, null, 2) : "" %></textarea>
+          </label>
+        </div>
+
+        <div class="row">
+          <button class="btn btn-primary" type="submit"><%= mode === "create" ? "Create" : "Save changes" %></button>
+          <% if (mode === "edit") { %>
+            <button class="btn btn-danger" type="submit" form="delete-property" formnovalidate>Delete</button>
+          <% } %>
+        </div>
+      </form>
+
+      <% if (mode === "edit") { %>
+        <form id="delete-property" method="post" action="/backoffice/properties/<%= property.id %>/delete" onsubmit="return confirm('Delete this property?')" style="margin:0"></form>
+      <% } %>
+    </div>
+  </div>
+</main>
+
+<%- include("../../partials/footer") %>

@@ -1,0 +1,127 @@
+<%- include("../../partials/head", { title }) %>
+<%- include("../../partials/nav") %>
+
+<main id="main" class="container">
+  <div class="card">
+    <div class="row" style="align-items:flex-start">
+      <div>
+        <h1 style="margin:0 0 6px 0;font-size:1.7rem;letter-spacing:-.02em">Appointments</h1>
+        <div class="muted">Filter, review, and manage upcoming visits.</div>
+      </div>
+    </div>
+
+    <form method="get" class="grid" style="margin-top:14px">
+      <div class="grid grid-3">
+        <label>
+          <span class="muted" style="font-weight:700">Status</span>
+          <select name="status">
+            <option value="">All</option>
+            <% for (const s of enums.APPOINTMENT_STATUSES) { %>
+              <option value="<%= s %>" <%= status === s ? "selected" : "" %>><%= s %></option>
+            <% } %>
+          </select>
+        </label>
+        <% if (backofficeUser?.role === "ADMIN") { %>
+          <label>
+            <span class="muted" style="font-weight:700">Agent</span>
+            <select name="agent_id">
+              <option value="">All</option>
+              <% for (const a of agents) { %>
+                <option value="<%= a.id %>" <%= agent_id === a.id ? "selected" : "" %>><%= a.first_name %> <%= a.last_name %></option>
+              <% } %>
+            </select>
+          </label>
+        <% } %>
+        <label>
+          <span class="muted" style="font-weight:700">Search</span>
+          <input name="search" value="<%= search %>" placeholder="Client, property, address..." />
+        </label>
+        <label>
+          <span class="muted" style="font-weight:700">From</span>
+          <input type="date" name="from_date" value="<%= helpers.formatDateInput(from_date) %>" />
+        </label>
+        <label>
+          <span class="muted" style="font-weight:700">To</span>
+          <input type="date" name="to_date" value="<%= helpers.formatDateInput(to_date) %>" />
+        </label>
+        <label>
+          <span class="muted" style="font-weight:700">Per page</span>
+          <select name="limit">
+            <% for (const n of [8, 16, 24, 40, 60]) { %>
+              <option value="<%= n %>" <%= pagination.limit === n ? "selected" : "" %>><%= n %></option>
+            <% } %>
+          </select>
+        </label>
+      </div>
+      <div class="row" style="justify-content:flex-start">
+        <button class="btn btn-primary" type="submit">Apply</button>
+        <a class="btn" href="/backoffice/appointments">Reset</a>
+        <% if (backofficeUser?.role === "ADMIN") { %>
+          <a class="btn" href="<%= exportHref %>">Export CSV</a>
+        <% } %>
+      </div>
+    </form>
+  </div>
+
+  <div class="table-wrap" style="margin-top:14px">
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Client</th>
+          <th>Property</th>
+          <th>Agent</th>
+          <th>Status</th>
+          <th>Notes</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (appointments.length === 0) { %>
+          <tr><td colspan="7" class="muted" style="padding:18px">No appointments found.</td></tr>
+        <% } %>
+        <% for (const a of appointments) { %>
+          <tr>
+            <td class="muted">
+              <div><%= new Date(a.start_time).toLocaleString("en-TN") %></div>
+              <div class="muted" style="font-size:.9em">to <%= new Date(a.end_time).toLocaleString("en-TN") %></div>
+            </td>
+            <td style="font-weight:700">
+              <div><%= a.client ? `${a.client.first_name} ${a.client.last_name}` : "N/A" %></div>
+              <div class="muted" style="font-size:.9em"><%= a.client?.email || a.client?.phone || "" %></div>
+            </td>
+            <td>
+              <div style="font-weight:700"><%= a.property?.title || "N/A" %></div>
+              <div class="muted" style="font-size:.9em"><%= a.property?.address || "" %></div>
+            </td>
+            <td class="muted"><%= a.agent ? `${a.agent.first_name} ${a.agent.last_name}` : "N/A" %></td>
+            <td>
+              <span class="pill <%= a.status === 'CONFIRMED' || a.status === 'COMPLETED' ? 'success' : (a.status === 'CANCELLED' ? 'warn' : '') %>">
+                <%= a.status %>
+              </span>
+            </td>
+            <td class="muted"><%= a.notes ? a.notes.slice(0, 80) : "—" %></td>
+            <td>
+              <a class="btn" href="/backoffice/appointments/<%= a.id %>">View</a>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (pagination.totalPages > 1) { %>
+    <div class="card" style="margin-top:14px">
+      <div class="row">
+        <div class="muted">Page <strong style="color:var(--text)"><%= pagination.page %></strong> / <%= pagination.totalPages %></div>
+        <div class="row" style="justify-content:flex-end">
+          <a class="btn <%= pagination.hasPrevPage ? "" : "muted" %>" href="<%= pageHref(Math.max(1, pagination.page - 1)) %>" <%= pagination.hasPrevPage ? "" : "aria-disabled='true' style='pointer-events:none;opacity:.55'" %>>Previous</a>
+          <a class="btn btn-primary <%= pagination.hasNextPage ? "" : "muted" %>" href="<%= pageHref(Math.min(pagination.totalPages, pagination.page + 1)) %>" <%= pagination.hasNextPage ? "" : "aria-disabled='true' style='pointer-events:none;opacity:.55'" %>>Next</a>
+        </div>
+      </div>
+    </div>
+  <% } %>
+</main>
+
+<%- include("../../partials/footer") %>
+

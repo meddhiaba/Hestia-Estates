@@ -1,0 +1,63 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Production
+build/
+dist/
+
+# Misc
+.DS_Store
+.env
+.env.*
+*.env
+!.env.example
+__pycache__/
+*.pyc
+tmp_send_*_expr.txt
+.local_pg/
+
+n8n/docker-compose.yml
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+*.log
+
+# n8n local temp/debug artifacts
+n8n/.tmp*
+n8n/.tmp*/
+n8n/credentials.local*.json
+n8n/workflows/credentials*.json
+
+# Editor directories and files
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+public/uploads/
+
+# AI training artifacts (keep runtime model under ai/ai_intent/models/)
+ai/ai_intent/checkpoints/
+ai/ai_intent/**/checkpoint-*/
+ai/ai_intent/**/optimizer.pt
+ai/ai_intent/**/scheduler.pt
+ai/ai_intent/**/rng_state.pth
+ai/ai_intent/**/trainer_state.json
+ai/ai_intent/**/training_args.bin
+ai/ai_intent/**/events.out.tfevents*
+ai/**/runs/
+ai/**/wandb/
+
+# Python cache/temp
+.cache/
+**/.cache/
+**/__pycache__/
+

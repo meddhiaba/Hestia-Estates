@@ -1,0 +1,43 @@
+<header class="nav">
+  <%
+    const isPropertiesArchived = currentPath.startsWith("/backoffice/properties/archived");
+    const isPropertiesActive = currentPath.startsWith("/backoffice/properties") && !isPropertiesArchived;
+    const isAgentsArchived = currentPath.startsWith("/backoffice/agents/archived");
+    const isAgentsActive = currentPath.startsWith("/backoffice/agents") && !isAgentsArchived;
+  %>
+  <div class="container row" style="gap:16px">
+    <a class="brand" href="/backoffice" style="text-decoration:none">
+      <span class="badge">DI</span>
+      <span>
+        <div style="line-height:1.1">Darna Immo</div>
+        <div class="muted" style="font-weight:600;font-size:.95em">Back office (EJS)</div>
+      </span>
+    </a>
+    <nav class="navlinks" aria-label="Back office navigation">
+      <a href="/backoffice/properties" <%= isPropertiesActive ? "aria-current='page'" : "" %>>Properties</a>
+      <a href="/backoffice/appointments" <%= currentPath.startsWith("/backoffice/appointments") ? "aria-current='page'" : "" %>>Appointments</a>
+      <a href="/backoffice/calendar" <%= currentPath.startsWith("/backoffice/calendar") ? "aria-current='page'" : "" %>>Calendar</a>
+      <a href="/backoffice/stats" <%= currentPath.startsWith("/backoffice/stats") ? "aria-current='page'" : "" %>>Stats</a>
+      <% if (backofficeUser?.role === "ADMIN") { %>
+        <a href="/backoffice/agents" <%= isAgentsActive ? "aria-current='page'" : "" %>>Agents</a>
+        <a href="/backoffice/properties/archived" <%= isPropertiesArchived ? "aria-current='page'" : "" %>>Archived Properties</a>
+        <a href="/backoffice/agents/archived" <%= isAgentsArchived ? "aria-current='page'" : "" %>>Archived Agents</a>
+        <a href="/backoffice/clients" <%= currentPath.startsWith("/backoffice/clients") ? "aria-current='page'" : "" %>>Clients</a>
+      <% } %>
+      <a href="http://localhost:3000" rel="noreferrer">Public site</a>
+      <a href="http://localhost:3001/api-docs" rel="noreferrer">Swagger</a>
+    </nav>
+    <div class="row" style="gap:10px;justify-content:flex-end">
+      <div class="muted" style="font-weight:700">
+        <% if (backofficeUser?.role === "ADMIN") { %>
+          Admin: <%= backofficeUser.admin.email %>
+        <% } else if (backofficeUser?.role === "AGENT") { %>
+          Agent: <%= backofficeUser.agent.first_name %> <%= backofficeUser.agent.last_name %>
+        <% } %>
+      </div>
+      <form method="post" action="/backoffice/logout" style="margin:0">
+        <button class="btn" type="submit">Logout</button>
+      </form>
+    </div>
+  </div>
+</header>

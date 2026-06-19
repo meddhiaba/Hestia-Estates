@@ -1,0 +1,452 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-immo_pfe_dev}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_HOST_PORT:-5434}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-immo_pfe_dev}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - pfe_postgres_data:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@admin.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-admin}
+    ports:
+      - "${PGADMIN_HOST_PORT:-5050}:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    restart: unless-stopped
+    ports:
+      - "${MAILHOG_SMTP_HOST_PORT:-1025}:1025"
+      - "${MAILHOG_UI_HOST_PORT:-8025}:8025"
+
+  ai_server:
+    build:
+      context: ./pfe_backend
+      dockerfile: ai/ai_recommender/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
+    environment:
+      AI_RECOMMENDER_HOST: 0.0.0.0
+      AI_RECOMMENDER_PORT: 8010
+      AI_RECOMMENDER_SHARED_KEY: ${AI_RECOMMENDER_SHARED_KEY:-change-me-ai-recommender-key}
+    ports:
+      - "${AI_SERVER_HOST_PORT:-8010}:8010"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8010/health', timeout=2).read()",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ai_intent:
+    build:
+      context: ./pfe_backend
+      dockerfile: ai/ai_intent/Dockerfile
+    restart: unless-stopped
+    environment:
+      AI_INTENT_HOST: 0.0.0.0
+      AI_INTENT_PORT: 8001
+      AI_INTENT_MODEL_PATH: /app/ai_intent/models/intent_setfit
+    ports:
+      - "${AI_INTENT_HOST_PORT:-8001}:8001"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=2).read()",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./pfe_backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      ai_server:
+        condition: service_healthy
+      ai_intent:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+    environment:
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-immo_pfe_dev}?schema=public"
+      PORT: 3001
+      NODE_ENV: development
+      TZ: ${TZ:-Africa/Tunis}
+      BOOKING_TIMEZONE: ${BOOKING_TIMEZONE:-Africa/Tunis}
+
+      CORS_ORIGIN: "http://localhost:${FRONTEND_HOST_PORT:-3000},http://127.0.0.1:${FRONTEND_HOST_PORT:-3000}"
+      FRONTEND_URL: "http://localhost:${FRONTEND_HOST_PORT:-3000}"
+      BACKOFFICE_URL: "http://localhost:${BACKEND_HOST_PORT:-3001}/backoffice"
+
+      JWT_SECRET: ${JWT_SECRET:-change-me-client-jwt}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      STAFF_JWT_SECRET: ${STAFF_JWT_SECRET:-change-me-staff-jwt}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      AUTH_COOKIE_SAMESITE: ${AUTH_COOKIE_SAMESITE:-lax}
+
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-Hestia_Estates_Bot}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+
+      N8N_INTEGRATION_KEY: ${N8N_INTEGRATION_KEY:-change-me-n8n-integration-key}
+      N8N_WEBHOOK_BASE_URL: ${N8N_WEBHOOK_BASE_URL:-http://n8n:5678}
+      N8N_SIDE_EFFECTS_WEBHOOK_URL: ${N8N_SIDE_EFFECTS_WEBHOOK_URL:-http://n8n:5678/webhook/appointment-side-effects}
+
+      RECAPTCHA_ENABLED: ${RECAPTCHA_ENABLED:-false}
+      RECAPTCHA_ALLOW_DEV_BYPASS: ${RECAPTCHA_ALLOW_DEV_BYPASS:-true}
+      RECAPTCHA_SITE_KEY: ${RECAPTCHA_SITE_KEY:-}
+      RECAPTCHA_SECRET_KEY: ${RECAPTCHA_SECRET_KEY:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}}
+
+      EMAIL_OTP_TTL_MINUTES: ${EMAIL_OTP_TTL_MINUTES:-10}
+      EMAIL_OTP_RESEND_COOLDOWN_SECONDS: ${EMAIL_OTP_RESEND_COOLDOWN_SECONDS:-45}
+      EMAIL_OTP_MAX_ATTEMPTS: ${EMAIL_OTP_MAX_ATTEMPTS:-5}
+      EMAIL_OTP_HASH_SECRET: ${EMAIL_OTP_HASH_SECRET:-}
+      EMAIL_OTP_DEBUG: ${EMAIL_OTP_DEBUG:-false}
+
+      SMTP_HOST: ${SMTP_HOST:-mailhog}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USE_AUTH: ${SMTP_USE_AUTH:-false}
+      SMTP_TLS_REJECT_UNAUTHORIZED: ${SMTP_TLS_REJECT_UNAUTHORIZED:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      EMAIL_FROM: "${EMAIL_FROM:-Hestia Estate <contact.hestiaestates@gmail.com>}"
+
+      PROPERTY_MEDIA_STORAGE: ${PROPERTY_MEDIA_STORAGE:-local}
+      PROPERTY_MEDIA_LOCAL_ROOT: ${PROPERTY_MEDIA_LOCAL_ROOT:-public/uploads/properties}
+      PROPERTY_MEDIA_PUBLIC_BASE_URL: ${PROPERTY_MEDIA_PUBLIC_BASE_URL:-/uploads/properties}
+      PROPERTY_MEDIA_MAX_FILE_SIZE: ${PROPERTY_MEDIA_MAX_FILE_SIZE:-52428800}
+      PROPERTY_MEDIA_MAX_FILES: ${PROPERTY_MEDIA_MAX_FILES:-10}
+
+      LOCAL_LLM_ENABLED: ${LOCAL_LLM_ENABLED:-true}
+      LOCAL_LLM_BASE_URL: ${LOCAL_LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-llama3.1:8b-instruct}
+      LOCAL_LLM_TIMEOUT_MS: ${LOCAL_LLM_TIMEOUT_MS:-8000}
+      LOCAL_LLM_MAX_RETRIES: ${LOCAL_LLM_MAX_RETRIES:-2}
+
+      AI_RECOMMENDER_USE_SERVER: ${AI_RECOMMENDER_USE_SERVER:-true}
+      AI_RECOMMENDER_ALLOW_LOCAL_FALLBACK: ${AI_RECOMMENDER_ALLOW_LOCAL_FALLBACK:-true}
+      AI_RECOMMENDER_SERVER_URL: ${AI_RECOMMENDER_SERVER_URL:-http://ai_server:8010/v1/recommend}
+      AI_RECOMMENDER_SERVER_TIMEOUT_MS: ${AI_RECOMMENDER_SERVER_TIMEOUT_MS:-8000}
+      AI_RECOMMENDER_SHARED_KEY: ${AI_RECOMMENDER_SHARED_KEY:-change-me-ai-recommender-key}
+
+      AI_INTENT_ENABLED: ${AI_INTENT_ENABLED:-true}
+      AI_SERVICE_URL: ${AI_SERVICE_URL:-http://ai_intent:8001}
+      AI_INTENT_SERVER_URL: ${AI_INTENT_SERVER_URL:-http://ai_intent:8001/interpret}
+      AI_INTENT_SERVER_TIMEOUT_MS: ${AI_INTENT_SERVER_TIMEOUT_MS:-8000}
+      AI_MODE_CONFIDENCE_THRESHOLD: ${AI_MODE_CONFIDENCE_THRESHOLD:-0.6}
+      AI_MAX_CLARIFICATION_ATTEMPTS: ${AI_MAX_CLARIFICATION_ATTEMPTS:-3}
+
+    ports:
+      - "${BACKEND_HOST_PORT:-3001}:3001"
+    volumes:
+      - ./pfe_backend:/app
+      - /app/node_modules
+      - pfe_backend_uploads:/app/public/uploads/properties
+      - ./.env:/.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3001/api/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    command: >
+      sh -c "npm run db:generate &&
+             npm run db:push &&
+             npm run dev"
+
+  frontend:
+    build:
+      context: ./pfe_frontend
+      dockerfile: Dockerfile
+      target: deps
+      args:
+        NEXT_PUBLIC_API_URL: "/api"
+        API_PROXY_TARGET: "http://backend:3001/api"
+        NEXT_PUBLIC_TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-Hestia_Estates_Bot}
+        NEXT_PUBLIC_RECAPTCHA_SITE_KEY: ${NEXT_PUBLIC_RECAPTCHA_SITE_KEY:-}
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+        NEXT_PUBLIC_STORAGE_PROVIDER: ${NEXT_PUBLIC_STORAGE_PROVIDER:-local}
+        NEXT_PUBLIC_STORAGE_BASE_URL: ${NEXT_PUBLIC_STORAGE_BASE_URL:-http://localhost:3001/uploads/properties}
+
+    restart: unless-stopped
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    environment:
+      NODE_ENV: development
+      TZ: ${TZ:-Africa/Tunis}
+
+      API_URL: "http://backend:3001/api"
+      API_PROXY_TARGET: "http://backend:3001/api"
+      NEXT_PUBLIC_API_URL: "/api"
+
+      N8N_BASE_URL: ${N8N_BASE_URL:-http://localhost:5678}
+
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-Hestia_Estates_Bot}
+      NEXT_PUBLIC_TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-Hestia_Estates_Bot}
+      NEXT_PUBLIC_RECAPTCHA_SITE_KEY: ${NEXT_PUBLIC_RECAPTCHA_SITE_KEY:-}
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+      RECAPTCHA_SECRET_KEY: ${RECAPTCHA_SECRET_KEY:-}
+      NEXT_PUBLIC_STORAGE_PROVIDER: ${NEXT_PUBLIC_STORAGE_PROVIDER:-local}
+      NEXT_PUBLIC_STORAGE_BASE_URL: ${NEXT_PUBLIC_STORAGE_BASE_URL:-http://localhost:3001/uploads/properties}
+
+      RECAPTCHA_ENABLED: ${RECAPTCHA_ENABLED:-false}
+      RECAPTCHA_ALLOW_DEV_BYPASS: ${RECAPTCHA_ALLOW_DEV_BYPASS:-true}
+
+      WATCHPACK_POLLING: "true"
+      CHOKIDAR_USEPOLLING: "true"
+
+    ports:
+      - "${FRONTEND_HOST_PORT:-3000}:3000"
+
+    volumes:
+      - ./pfe_frontend:/app
+      - frontend_node_modules:/app/node_modules
+      - frontend_next_cache:/app/.next
+      - ./.env:/.env
+
+    command: npm run dev -- --hostname 0.0.0.0
+
+
+volumes:
+  pfe_postgres_data:
+  pfe_backend_uploads:
+  frontend_node_modules:
+  frontend_next_cache:
+
+  # og code
+#   services:
+#   db:
+#     image: postgres:16
+#     restart: unless-stopped
+#     environment:
+#       POSTGRES_DB: ${POSTGRES_DB:-immo_pfe_dev}
+#       POSTGRES_USER: ${POSTGRES_USER:-postgres}
+#       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+#     ports:
+#       - "${POSTGRES_HOST_PORT:-5434}:5432"
+#     healthcheck:
+#       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-immo_pfe_dev}"]
+#       interval: 10s
+#       timeout: 5s
+#       retries: 10
+#     volumes:
+#       - pfe_postgres_data:/var/lib/postgresql/data
+
+#   mailhog:
+#     image: mailhog/mailhog:v1.0.1
+#     restart: unless-stopped
+#     ports:
+#       - "${MAILHOG_SMTP_HOST_PORT:-1025}:1025"
+#       - "${MAILHOG_UI_HOST_PORT:-8025}:8025"
+
+#   ai_server:
+#     build:
+#       context: ./pfe_backend
+#       dockerfile: ai/ai_recommender/Dockerfile
+#     restart: unless-stopped
+#     read_only: true
+#     cap_drop:
+#       - ALL
+#     security_opt:
+#       - no-new-privileges:true
+#     tmpfs:
+#       - /tmp:rw,noexec,nosuid,size=64m
+#     environment:
+#       AI_RECOMMENDER_HOST: 0.0.0.0
+#       AI_RECOMMENDER_PORT: 8010
+#       AI_RECOMMENDER_MAX_BODY_BYTES: ${AI_RECOMMENDER_MAX_BODY_BYTES:-1048576}
+#       AI_RECOMMENDER_SHARED_KEY: ${AI_RECOMMENDER_SHARED_KEY:-change-me-ai-recommender-key}
+#       AI_RECOMMENDER_RATE_LIMIT_PER_MINUTE: ${AI_RECOMMENDER_RATE_LIMIT_PER_MINUTE:-180}
+#       AI_RECOMMENDER_TRUST_PROXY: ${AI_RECOMMENDER_TRUST_PROXY:-false}
+#       AI_SCORE_TRANSACTION_MATCH: ${AI_SCORE_TRANSACTION_MATCH:-46.5}
+#       AI_SCORE_TRANSACTION_MISMATCH: ${AI_SCORE_TRANSACTION_MISMATCH:--59.8}
+#       AI_SCORE_TYPE_MATCH: ${AI_SCORE_TYPE_MATCH:-22.7}
+#       AI_SCORE_TYPE_MISMATCH: ${AI_SCORE_TYPE_MISMATCH:--8.9}
+#       AI_SCORE_LOCATION_MATCH: ${AI_SCORE_LOCATION_MATCH:-44.4}
+#       AI_SCORE_LOCATION_ALT_MATCH: ${AI_SCORE_LOCATION_ALT_MATCH:-30.6}
+#       AI_SCORE_NEARBY_LOCATION: ${AI_SCORE_NEARBY_LOCATION:-6.8}
+#       AI_SCORE_LOCATION_MISMATCH: ${AI_SCORE_LOCATION_MISMATCH:--4.3}
+#       AI_SCORE_BUDGET_FIT: ${AI_SCORE_BUDGET_FIT:-26.6}
+#       AI_SCORE_BUDGET_NEAR: ${AI_SCORE_BUDGET_NEAR:-25.7}
+#       AI_SCORE_BUDGET_STRETCH: ${AI_SCORE_BUDGET_STRETCH:-7.5}
+#       AI_SCORE_BUDGET_FAR_PENALTY_SCALE: ${AI_SCORE_BUDGET_FAR_PENALTY_SCALE:-31.5}
+#       AI_SCORE_BUDGET_CANDIDATE_CLOSE: ${AI_SCORE_BUDGET_CANDIDATE_CLOSE:-17.8}
+#       AI_SCORE_FAMILY_SURFACE: ${AI_SCORE_FAMILY_SURFACE:-5.9}
+#       AI_SCORE_FAMILY_SURFACE_PENALTY: ${AI_SCORE_FAMILY_SURFACE_PENALTY:--6.6}
+#       AI_SCORE_FAMILY_BATHROOMS: ${AI_SCORE_FAMILY_BATHROOMS:-6.9}
+#       AI_SCORE_FAMILY_BATHROOMS_PENALTY: ${AI_SCORE_FAMILY_BATHROOMS_PENALTY:--4.5}
+#       AI_SCORE_MUST_HAVE_PER_ITEM: ${AI_SCORE_MUST_HAVE_PER_ITEM:-4.3}
+#       AI_SCORE_MUST_HAVE_MISS_PENALTY: ${AI_SCORE_MUST_HAVE_MISS_PENALTY:--11.8}
+#       AI_SCORE_QUERY_PER_TOKEN: ${AI_SCORE_QUERY_PER_TOKEN:-0.9}
+#       AI_SCORE_QUERY_CAP: ${AI_SCORE_QUERY_CAP:-8.7}
+#       AI_SCORE_FRESHNESS_CAP: ${AI_SCORE_FRESHNESS_CAP:-2.0}
+#     healthcheck:
+#       test:
+#         [
+#           "CMD",
+#           "python3",
+#           "-c",
+#           "import urllib.request; urllib.request.urlopen('http://localhost:8010/health', timeout=2).read()",
+#         ]
+#       interval: 10s
+#       timeout: 5s
+#       retries: 10
+
+#   backend:
+#     build:
+#       context: ./pfe_backend
+#       dockerfile: Dockerfile
+#     restart: unless-stopped
+#     depends_on:
+#       db:
+#         condition: service_healthy
+#       ai_server:
+#         condition: service_healthy
+#       mailhog:
+#         condition: service_started
+#     environment:
+#       DATABASE_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-immo_pfe_dev}?schema=public"
+#       PORT: 3001
+#       NODE_ENV: development
+#       TZ: ${TZ:-Africa/Tunis}
+#       BOOKING_TIMEZONE: ${BOOKING_TIMEZONE:-Africa/Tunis}
+#       CORS_ORIGIN: "http://localhost:${FRONTEND_HOST_PORT:-3000},http://127.0.0.1:${FRONTEND_HOST_PORT:-3000}"
+#       FRONTEND_URL: "http://localhost:${FRONTEND_HOST_PORT:-3000}"
+#       BACKOFFICE_URL: "http://localhost:${BACKEND_HOST_PORT:-3001}/backoffice"
+#       JWT_SECRET: ${JWT_SECRET:-change-me-client-jwt}
+#       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+#       STAFF_JWT_SECRET: ${STAFF_JWT_SECRET:-change-me-staff-jwt}
+#       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+#       AUTH_COOKIE_SAMESITE: ${AUTH_COOKIE_SAMESITE:-lax}
+#       TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-Hestia_Estates_Bot}
+#       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+#       N8N_INTEGRATION_KEY: ${N8N_INTEGRATION_KEY:-change-me-n8n-integration-key}
+#       N8N_WEBHOOK_BASE_URL: ${N8N_WEBHOOK_BASE_URL:-http://host.docker.internal:5678}
+#       N8N_SIDE_EFFECTS_WEBHOOK_URL: ${N8N_SIDE_EFFECTS_WEBHOOK_URL:-http://host.docker.internal:5678/webhook/appointment-side-effects}
+#       RECAPTCHA_ENABLED: ${RECAPTCHA_ENABLED:-true}
+#       RECAPTCHA_ALLOW_DEV_BYPASS: ${RECAPTCHA_ALLOW_DEV_BYPASS:-true}
+#       RECAPTCHA_SITE_KEY: ${RECAPTCHA_SITE_KEY:-}
+#       RECAPTCHA_SECRET_KEY: ${RECAPTCHA_SECRET_KEY:-}
+#       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}}
+#       EMAIL_OTP_TTL_MINUTES: ${EMAIL_OTP_TTL_MINUTES:-10}
+#       EMAIL_OTP_RESEND_COOLDOWN_SECONDS: ${EMAIL_OTP_RESEND_COOLDOWN_SECONDS:-45}
+#       EMAIL_OTP_MAX_ATTEMPTS: ${EMAIL_OTP_MAX_ATTEMPTS:-5}
+#       EMAIL_OTP_HASH_SECRET: ${EMAIL_OTP_HASH_SECRET:-}
+#       EMAIL_OTP_DEBUG: ${EMAIL_OTP_DEBUG:-false}
+#       SMTP_HOST: ${SMTP_HOST:-mailhog}
+#       SMTP_PORT: ${SMTP_PORT:-1025}
+#       SMTP_SECURE: ${SMTP_SECURE:-false}
+#       SMTP_USE_AUTH: ${SMTP_USE_AUTH:-false}
+#       SMTP_TLS_REJECT_UNAUTHORIZED: ${SMTP_TLS_REJECT_UNAUTHORIZED:-false}
+#       SMTP_USER: ${SMTP_USER:-}
+#       SMTP_PASS: ${SMTP_PASS:-}
+#       EMAIL_FROM: "${EMAIL_FROM:-Hestia Estate <contact.hestiaestates@gmail.com>}"
+#       PROPERTY_MEDIA_STORAGE: ${PROPERTY_MEDIA_STORAGE:-local}
+#       PROPERTY_MEDIA_LOCAL_ROOT: ${PROPERTY_MEDIA_LOCAL_ROOT:-public/uploads/properties}
+#       PROPERTY_MEDIA_PUBLIC_BASE_URL: ${PROPERTY_MEDIA_PUBLIC_BASE_URL:-/uploads/properties}
+#       PROPERTY_MEDIA_MAX_FILE_SIZE: ${PROPERTY_MEDIA_MAX_FILE_SIZE:-52428800}
+#       PROPERTY_MEDIA_MAX_FILES: ${PROPERTY_MEDIA_MAX_FILES:-10}
+#       LOCAL_LLM_ENABLED: ${LOCAL_LLM_ENABLED:-true}
+#       LOCAL_LLM_BASE_URL: ${LOCAL_LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+#       LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-llama3.1:8b-instruct}
+#       LOCAL_LLM_TIMEOUT_MS: ${LOCAL_LLM_TIMEOUT_MS:-8000}
+#       LOCAL_LLM_MAX_RETRIES: ${LOCAL_LLM_MAX_RETRIES:-2}
+#       AI_RECOMMENDER_USE_SERVER: ${AI_RECOMMENDER_USE_SERVER:-true}
+#       AI_RECOMMENDER_ALLOW_LOCAL_FALLBACK: ${AI_RECOMMENDER_ALLOW_LOCAL_FALLBACK:-true}
+#       AI_RECOMMENDER_SERVER_URL: ${AI_RECOMMENDER_SERVER_URL:-http://ai_server:8010/v1/recommend}
+#       AI_RECOMMENDER_SERVER_TIMEOUT_MS: ${AI_RECOMMENDER_SERVER_TIMEOUT_MS:-8000}
+#       AI_RECOMMENDER_SHARED_KEY: ${AI_RECOMMENDER_SHARED_KEY:-change-me-ai-recommender-key}
+#     ports:
+#       - "${BACKEND_HOST_PORT:-3001}:3001"
+#     volumes:
+#       - ./pfe_backend:/app
+#       - /app/node_modules
+#       - pfe_backend_uploads:/app/public/uploads/properties
+#     healthcheck:
+#       test: ["CMD-SHELL", "wget -qO- http://localhost:3001/api/health >/dev/null || exit 1"]
+#       interval: 10s
+#       timeout: 5s
+#       retries: 10
+#     command: >
+#       sh -c "npm run db:generate &&
+#              npm run db:push &&
+#              npm run dev"
+
+#   frontend:
+#     build:
+#       context: ./pfe_frontend
+#       dockerfile: Dockerfile
+#       target: runner
+#       args:
+#         NEXT_PUBLIC_API_URL: "/api"
+#         API_PROXY_TARGET: "http://backend:3001/api"
+#         NEXT_PUBLIC_TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-Hestia_Estates_Bot}
+#         NEXT_PUBLIC_RECAPTCHA_SITE_KEY: ${NEXT_PUBLIC_RECAPTCHA_SITE_KEY:-}
+#         NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+#         NEXT_PUBLIC_STORAGE_PROVIDER: ${NEXT_PUBLIC_STORAGE_PROVIDER:-local}
+#         NEXT_PUBLIC_STORAGE_BASE_URL: ${NEXT_PUBLIC_STORAGE_BASE_URL:-}
+#     restart: unless-stopped
+#     depends_on:
+#       backend:
+#         condition: service_healthy
+#     environment:
+#       NODE_ENV: production
+#       TZ: ${TZ:-Africa/Tunis}
+#       API_URL: "http://backend:3001/api"
+#       API_PROXY_TARGET: "http://backend:3001/api"
+#       NEXT_PUBLIC_API_URL: "/api"
+#       N8N_BASE_URL: ${N8N_BASE_URL:-http://host.docker.internal:5678}
+#       TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-Hestia_Estates_Bot}
+#       NEXT_PUBLIC_TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-Hestia_Estates_Bot}
+#       NEXT_PUBLIC_RECAPTCHA_SITE_KEY: ${NEXT_PUBLIC_RECAPTCHA_SITE_KEY:-}
+#       NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+#       RECAPTCHA_SECRET_KEY: ${RECAPTCHA_SECRET_KEY:-}
+#       NEXT_PUBLIC_STORAGE_PROVIDER: ${NEXT_PUBLIC_STORAGE_PROVIDER:-local}
+#       NEXT_PUBLIC_STORAGE_BASE_URL: ${NEXT_PUBLIC_STORAGE_BASE_URL:-}
+#     ports:
+#       - "${FRONTEND_HOST_PORT:-3000}:3000"
+
+# volumes:
+#   pfe_postgres_data:
+#   pfe_backend_uploads:

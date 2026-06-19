@@ -1,0 +1,223 @@
+envVarGroups:
+  - name: hestia-shared-runtime
+    envVars:
+      - key: TZ
+        value: Africa/Tunis
+      - key: BOOKING_TIMEZONE
+        value: Africa/Tunis
+      - key: GENERIC_TIMEZONE
+        value: Africa/Tunis
+
+services:
+  - type: web
+    name: hestia-backend
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: >-
+      sh -c "npm run db:generate &&
+      npm run db:push &&
+      node app.js"
+    healthCheckPath: /api/health
+    disk:
+      name: property-media
+      mountPath: /app/public/uploads
+      sizeGB: 10
+    envVars:
+      - fromGroup: hestia-shared-runtime
+      - key: PORT
+        value: "10000"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hestia-app-db
+          property: connectionString
+      - key: FRONTEND_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: AUTH_COOKIE_SECURE
+        value: "true"
+      - key: AUTH_COOKIE_SAMESITE
+        value: lax
+      - key: JWT_SECRET
+        generateValue: true
+      - key: STAFF_JWT_SECRET
+        generateValue: true
+      - key: admin_email
+        sync: false
+      - key: admin_password
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: N8N_INTEGRATION_KEY
+        generateValue: true
+      - key: N8N_WEBHOOK_BASE_URL
+        sync: false
+      - key: RECAPTCHA_ENABLED
+        value: "true"
+      - key: RECAPTCHA_ALLOW_DEV_BYPASS
+        value: "false"
+      - key: RECAPTCHA_SITE_KEY
+        sync: false
+      - key: RECAPTCHA_SECRET_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: EMAIL_OTP_HASH_SECRET
+        generateValue: true
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USE_AUTH
+        value: "true"
+      - key: SMTP_TLS_REJECT_UNAUTHORIZED
+        value: "true"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
+      - key: PROPERTY_MEDIA_STORAGE
+        value: local
+      - key: PROPERTY_MEDIA_LOCAL_ROOT
+        value: public/uploads/properties
+      - key: PROPERTY_MEDIA_PUBLIC_BASE_URL
+        value: /uploads/properties
+      - key: PROPERTY_MEDIA_MAX_FILE_SIZE
+        value: "52428800"
+      - key: PROPERTY_MEDIA_MAX_FILES
+        value: "10"
+      - key: LOCAL_LLM_ENABLED
+        value: "false"
+      - key: AI_RECOMMENDER_USE_SERVER
+        value: "true"
+      - key: AI_RECOMMENDER_ALLOW_LOCAL_FALLBACK
+        value: "true"
+      - key: AI_RECOMMENDER_SERVICE_HOSTPORT
+        fromService:
+          name: hestia-ai-server
+          type: pserv
+          property: hostport
+      - key: AI_RECOMMENDER_SHARED_KEY
+        fromService:
+          name: hestia-ai-server
+          type: pserv
+          envVarKey: AI_RECOMMENDER_SHARED_KEY
+      - key: AI_INTENT_ENABLED
+        value: "true"
+      - key: AI_INTENT_SERVICE_HOSTPORT
+        fromService:
+          name: hestia-ai-intent
+          type: pserv
+          property: hostport
+      - key: AI_MODE_CONFIDENCE_THRESHOLD
+        value: "0.6"
+      - key: AI_MAX_CLARIFICATION_ATTEMPTS
+        value: "3"
+
+  - type: pserv
+    name: hestia-ai-server
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    dockerfilePath: ./ai/ai_recommender/Dockerfile
+    dockerContext: .
+    envVars:
+      - fromGroup: hestia-shared-runtime
+      - key: AI_RECOMMENDER_HOST
+        value: 0.0.0.0
+      - key: AI_RECOMMENDER_PORT
+        value: "8010"
+      - key: AI_RECOMMENDER_SHARED_KEY
+        generateValue: true
+
+  - type: pserv
+    name: hestia-ai-intent
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    dockerfilePath: ./ai/ai_intent/Dockerfile
+    dockerContext: .
+    envVars:
+      - fromGroup: hestia-shared-runtime
+      - key: AI_INTENT_HOST
+        value: 0.0.0.0
+      - key: AI_INTENT_PORT
+        value: "8001"
+      - key: AI_INTENT_MODEL_PATH
+        value: /app/ai_intent/models/intent_setfit
+
+  - type: web
+    name: hestia-n8n
+    runtime: image
+    region: frankfurt
+    plan: starter
+    image:
+      url: docker.io/n8nio/n8n:latest
+    envVars:
+      - fromGroup: hestia-shared-runtime
+      - key: PORT
+        value: "5678"
+      - key: DB_TYPE
+        value: postgresdb
+      - key: DB_POSTGRESDB_HOST
+        fromDatabase:
+          name: hestia-n8n-db
+          property: host
+      - key: DB_POSTGRESDB_PORT
+        fromDatabase:
+          name: hestia-n8n-db
+          property: port
+      - key: DB_POSTGRESDB_DATABASE
+        fromDatabase:
+          name: hestia-n8n-db
+          property: database
+      - key: DB_POSTGRESDB_USER
+        fromDatabase:
+          name: hestia-n8n-db
+          property: user
+      - key: DB_POSTGRESDB_PASSWORD
+        fromDatabase:
+          name: hestia-n8n-db
+          property: password
+      - key: N8N_ENCRYPTION_KEY
+        generateValue: true
+      - key: N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS
+        value: "true"
+      - key: N8N_RUNNERS_ENABLED
+        value: "true"
+      - key: N8N_BASIC_AUTH_ACTIVE
+        value: "true"
+      - key: N8N_BASIC_AUTH_USER
+        sync: false
+      - key: N8N_BASIC_AUTH_PASSWORD
+        sync: false
+      - key: WEBHOOK_URL
+        sync: false
+      - key: N8N_EDITOR_BASE_URL
+        sync: false
+
+databases:
+  - name: hestia-app-db
+    region: frankfurt
+    plan: basic-256mb
+    databaseName: immo_pfe_prod
+    ipAllowList: []
+
+  - name: hestia-n8n-db
+    region: frankfurt
+    plan: basic-256mb
+    databaseName: n8n
+    ipAllowList: []

@@ -1,0 +1,59 @@
+<%- include("../partials/head", { title }) %>
+<%- include("../partials/nav") %>
+
+<main id="main" class="container">
+  <div class="card">
+    <div class="row" style="align-items:flex-start">
+      <div>
+        <h1 style="margin:0 0 6px 0;font-size:1.7rem;letter-spacing:-.02em">Calendar</h1>
+        <div class="muted">Upcoming appointments (next <%= days %> days).</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:14px">
+    <% const keys = Object.keys(grouped).sort(); %>
+    <% if (keys.length === 0) { %>
+      <div class="card">
+        <div class="muted">No appointments in the selected range.</div>
+      </div>
+    <% } %>
+    <% for (const day of keys) { %>
+      <div class="card">
+        <div class="row">
+          <div style="font-weight:800"><%= new Date(day).toLocaleDateString("en-TN", { weekday: "long", year: "numeric", month: "short", day: "numeric" }) %></div>
+          <div class="muted"><%= grouped[day].length %> appointments</div>
+        </div>
+        <div class="table-wrap" style="margin-top:10px">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Client</th>
+                <th>Property</th>
+                <th>Agent</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% for (const a of grouped[day]) { %>
+                <tr>
+                  <td class="muted"><%= new Date(a.start_time).toLocaleTimeString("en-TN", { hour: "2-digit", minute: "2-digit" }) %> - <%= new Date(a.end_time).toLocaleTimeString("en-TN", { hour: "2-digit", minute: "2-digit" }) %></td>
+                  <td><%= a.client ? `${a.client.first_name} ${a.client.last_name}` : "N/A" %></td>
+                  <td><%= a.property?.title || "N/A" %></td>
+                  <td class="muted"><%= a.agent ? `${a.agent.first_name} ${a.agent.last_name}` : "N/A" %></td>
+                  <td><span class="pill <%= a.status === 'CONFIRMED' || a.status === 'COMPLETED' ? 'success' : (a.status === 'CANCELLED' ? 'warn' : '') %>"><%= a.status %></span></td>
+                  <td><a class="btn" href="/backoffice/appointments/<%= a.id %>">Open</a></td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</main>
+
+<%- include("../partials/footer") %>
+

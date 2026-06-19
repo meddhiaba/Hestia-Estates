@@ -1,0 +1,214 @@
+<%- include("../../partials/head", { title }) %>
+<%- include("../../partials/nav") %>
+
+<main id="main" class="container">
+  <div class="bo-layout">
+    <%- include("../../partials/sidebar") %>
+
+    <div class="grid">
+      <div class="card">
+        <div class="row" style="align-items:flex-start">
+          <div>
+            <h1 style="margin:0 0 6px 0;font-size:1.7rem;letter-spacing:-.02em">Properties</h1>
+            <div class="muted">All properties in the database (admin view).</div>
+          </div>
+          <div class="row" style="justify-content:flex-end">
+            <% if (backofficeUser?.role === "ADMIN") { %>
+              <a class="btn" href="/backoffice/properties/archived">Archived properties</a>
+            <% } %>
+            <a class="btn btn-primary" href="/backoffice/properties/new">New property</a>
+          </div>
+        </div>
+
+        <form method="get" class="grid" style="margin-top:14px">
+          <input type="hidden" name="page" value="1" />
+          <div class="grid grid-3">
+            <label>
+              <span class="muted" style="font-weight:700">Search</span>
+              <input name="search" value="<%= search %>" placeholder="Title, address..." />
+            </label>
+            <label>
+              <span class="muted" style="font-weight:700">Status</span>
+              <select name="status">
+                <option value="">All</option>
+                <% for (const s of enums.PROPERTY_STATUSES) { %>
+                  <option value="<%= s %>" <%= status === s ? "selected" : "" %>><%= s %></option>
+                <% } %>
+              </select>
+            </label>
+            <label>
+              <span class="muted" style="font-weight:700">Offer type</span>
+              <select name="offer_type">
+                <option value="">All</option>
+                <% for (const s of enums.PROPERTY_OFFER_TYPES) { %>
+                  <option value="<%= s %>" <%= offer_type === s ? "selected" : "" %>><%= s %></option>
+                <% } %>
+              </select>
+            </label>
+            <label>
+              <span class="muted" style="font-weight:700">Transaction</span>
+              <select name="transaction_type">
+                <option value="">All</option>
+                <% for (const s of enums.PROPERTY_TX) { %>
+                  <option value="<%= s %>" <%= transaction_type === s ? "selected" : "" %>><%= s %></option>
+                <% } %>
+              </select>
+            </label>
+            <label>
+              <span class="muted" style="font-weight:700">Type</span>
+              <select name="type">
+                <option value="">All</option>
+                <% for (const s of enums.PROPERTY_TYPES) { %>
+                  <option value="<%= s %>" <%= type === s ? "selected" : "" %>><%= s %></option>
+                <% } %>
+              </select>
+            </label>
+            <label>
+              <span class="muted" style="font-weight:700">Governorate</span>
+              <select name="gouvernorats">
+                <option value="">All</option>
+                <% for (const s of enums.GOUVERNORATES) { %>
+                  <option value="<%= s %>" <%= gouvernorats === s ? "selected" : "" %>><%= s %></option>
+                <% } %>
+              </select>
+            </label>
+            <label>
+              <span class="muted" style="font-weight:700">Min price (TND)</span>
+              <input name="min_price" value="<%= min_price %>" inputmode="decimal" placeholder="0" />
+            </label>
+            <label>
+              <span class="muted" style="font-weight:700">Max price (TND)</span>
+              <input name="max_price" value="<%= max_price %>" inputmode="decimal" placeholder="2000000" />
+            </label>
+            <label>
+              <span class="muted" style="font-weight:700">Per page</span>
+              <select name="limit">
+                <% for (const n of [6, 12, 18, 24, 50]) { %>
+                  <option value="<%= n %>" <%= pagination.limit === n ? "selected" : "" %>><%= n %></option>
+                <% } %>
+              </select>
+            </label>
+            <label>
+              <span class="muted" style="font-weight:700">Sort by</span>
+              <select name="sort_by">
+                <% for (const s of ["created_at", "price", "surface", "title"]) { %>
+                  <option value="<%= s %>" <%= sort_by === s ? "selected" : "" %>><%= s %></option>
+                <% } %>
+              </select>
+            </label>
+            <label>
+              <span class="muted" style="font-weight:700">Sort order</span>
+              <select name="sort_order">
+                <% for (const s of ["desc", "asc"]) { %>
+                  <option value="<%= s %>" <%= sort_order === s ? "selected" : "" %>><%= s %></option>
+                <% } %>
+              </select>
+            </label>
+          </div>
+          <div class="row" style="justify-content:flex-start">
+            <button class="btn btn-primary" type="submit">Apply</button>
+            <a class="btn" href="/backoffice/properties">Reset</a>
+            <% if (success) { %>
+              <span class="pill success">Saved</span>
+            <% } %>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <%
+          const start = pagination.total === 0 ? 0 : (pagination.page - 1) * pagination.limit + 1;
+          const end = pagination.total === 0 ? 0 : Math.min((pagination.page - 1) * pagination.limit + properties.length, pagination.total);
+        %>
+        <div class="muted">
+          Showing <strong style="color:var(--text)"><%= start %>-<%= end %></strong> of
+          <strong style="color:var(--text)"><%= pagination.total %></strong>
+          <span class="muted"> (per page: <%= pagination.limit %>)</span>
+          <span class="muted"> - Page <strong style="color:var(--text)"><%= pagination.page %></strong> / <%= pagination.totalPages %></span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:92px">Image</th>
+              <th>Title</th>
+              <th>Agent</th>
+              <th>Status</th>
+              <th>Price</th>
+              <th style="width:220px">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (properties.length === 0) { %>
+              <tr>
+                <td colspan="6" class="muted" style="padding:18px">No properties found.</td>
+              </tr>
+            <% } %>
+            <% for (const p of properties) { %>
+              <%
+                const cover = (() => {
+                  if (!Array.isArray(p.media) || p.media.length === 0) return "";
+                  const first = p.media[0];
+                  if (typeof first === "string") return first;
+                  if (first && typeof first === "object") return first.url || first.src || "";
+                  return "";
+                })();
+              %>
+              <% const fallbackCover = `/assets/property-placeholder.svg` %>
+              <% const thumbSrc = cover || fallbackCover %>
+              <tr>
+                <td>
+                  <img class="thumb" src="<%= thumbSrc %>" alt="<%= p.title %>" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/assets/property-placeholder.svg';" />
+                </td>
+                <td>
+                  <div style="font-weight:800"><%= p.title %></div>
+                  <div class="muted" style="font-size:.95em"><%= p.address || "N/A" %></div>
+                  <div class="muted" style="font-size:.95em">
+                    ID:
+                    <span style="font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"><%= p.id %></span>
+                  </div>
+                </td>
+                <td class="muted">
+                  <% if (p.agent) { %>
+                    <div style="font-weight:700;color:var(--text)"><%= p.agent.first_name %> <%= p.agent.last_name %></div>
+                  <% } else { %>
+                    N/A
+                  <% } %>
+                </td>
+                <td class="muted">
+                  <span class="pill"><%= p.offer_type %> - <%= p.status %></span>
+                  <div style="margin-top:6px" class="muted"><%= p.transaction_type %> - <%= p.type %></div>
+                </td>
+                <td style="font-weight:800"><%= Number(p.price).toLocaleString("en-TN") %> TND</td>
+                <td>
+                  <div class="row" style="justify-content:flex-start">
+                    <a class="btn" href="/backoffice/properties/<%= p.id %>/edit">Edit</a>
+                    <form method="post" action="/backoffice/properties/<%= p.id %>/delete" onsubmit="return confirm('Delete this property?')" style="margin:0">
+                      <button class="btn btn-danger" type="submit">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <% if (pagination.totalPages > 1) { %>
+        <div class="card">
+          <div class="row">
+            <div class="muted">Use Next/Previous to navigate pages.</div>
+            <div class="row" style="justify-content:flex-end">
+              <a class="btn <%= pagination.hasPrevPage ? "" : "muted" %>" href="<%= pageHref(Math.max(1, pagination.page - 1)) %>" <%= pagination.hasPrevPage ? "" : "aria-disabled='true' style='pointer-events:none;opacity:.55'" %>>Previous</a>
+              <a class="btn btn-primary <%= pagination.hasNextPage ? "" : "muted" %>" href="<%= pageHref(Math.min(pagination.totalPages, pagination.page + 1)) %>" <%= pagination.hasNextPage ? "" : "aria-disabled='true' style='pointer-events:none;opacity:.55'" %>>Next</a>
+            </div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</main>
+
+<%- include("../../partials/footer") %>

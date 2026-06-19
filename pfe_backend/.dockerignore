@@ -1,0 +1,104 @@
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.git
+.gitignore
+.env
+.env.*
+n8n/.env
+.local_pg
+coverage
+*.log
+
+
+# =========================
+# Dependencies
+# =========================
+node_modules/
+.pnp
+.pnp.js
+
+# =========================
+# Build outputs
+# =========================
+build/
+dist/
+
+# =========================
+# Git / editor
+# =========================
+.git
+.gitignore
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# =========================
+# Env / secrets
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# Python cache
+# =========================
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# =========================
+# AI intent training artifacts
+# Not needed to run the API
+# =========================
+ai/ai_intent/checkpoints/
+ai/ai_intent/checkpoints/**
+ai/ai_intent/data/
+ai/ai_intent/data/**
+ai/ai_intent/training/__pycache__/
+ai/ai_intent/app/__pycache__/
+
+# =========================
+# Keep trained model
+# IMPORTANT: container needs this
+# =========================
+!ai/ai_intent/models/
+!ai/ai_intent/models/**
+!ai/ai_intent/models/intent_setfit/
+!ai/ai_intent/models/intent_setfit/**
+
+# =========================
+# Uploads handled by Docker volume
+# =========================
+public/uploads/
+public/uploads/**
+
+# =========================
+# Logs / temp
+# =========================
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+*.log
+tmp/
+temp/
+.cache/
+tmp_send_*_expr.txt
+.local_pg/
+
+# =========================
+# OS files
+# =========================
+.DS_Store
+Thumbs.db

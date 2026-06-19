@@ -1,0 +1,40 @@
+{
+  "generated_at": "2026-04-23T21:41:28.329705+00:00",
+  "baseline": {
+    "mode_accuracy": 0.0,
+    "filter_accuracy": 0.0,
+    "top_hit_rate": 0.0,
+    "typo_en_top_hit_rate": 0.0,
+    "followup_top_hit_rate": 0.0,
+    "codeswitch_top_hit_rate": 0.0
+  },
+  "candidate": {
+    "mode_accuracy": 0.0,
+    "filter_accuracy": 0.0,
+    "top_hit_rate": 0.0,
+    "typo_en_top_hit_rate": 0.0,
+    "followup_top_hit_rate": 0.0,
+    "codeswitch_top_hit_rate": 0.0
+  },
+  "gates": {
+    "no_drop_overall": true,
+    "typo_gain": false,
+    "min_typo_gain": 0.003,
+    "followup_no_drop": true,
+    "codeswitch_no_drop": true,
+    "enforce_followup_no_drop": false,
+    "enforce_codeswitch_no_drop": false
+  },
+  "promoted": false,
+  "artifacts": {
+    "dataset": "pfe_backend\\ai_recommender\\data\\recommender_test.jsonl",
+    "evaluation_report": "pfe_backend\\ai_recommender\\data\\weekly_eval_smoke.json",
+    "optimizer_report": "pfe_backend\\ai_recommender\\data\\weekly_opt_smoke.json",
+    "optimizer_env": "pfe_backend\\ai_recommender\\data\\weekly_opt_smoke.env",
+    "promoted_env": null,
+    "real_feedback": "pfe_backend/ai_recommender/data/real_feedback.jsonl",
+    "real_feedback_before": 183,
+    "real_feedback_after": 183,
+    "real_feedback_added": 0
+  }
+}

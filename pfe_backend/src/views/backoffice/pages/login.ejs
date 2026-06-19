@@ -1,0 +1,58 @@
+<%- include("../partials/head", { title }) %>
+
+<main id="main" class="container" style="max-width:640px">
+  <div class="grid" style="margin-top:38px">
+    <div class="card">
+      <div class="row" style="gap:14px;justify-content:flex-start">
+        <a class="brand" href="/backoffice" style="text-decoration:none">
+          <span class="badge">DI</span>
+          <span>
+            <div style="line-height:1.1;font-weight:800">Darna Immo</div>
+            <div class="muted" style="font-weight:700;font-size:.95em">Back office login</div>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <% if (error) { %>
+      <div class="card">
+        <div class="pill warn">Error: <%= error %></div>
+      </div>
+    <% } %>
+
+    <form class="card grid" method="post" action="/backoffice/login">
+      <label>
+        <span class="muted" style="font-weight:800">Account type</span>
+        <select name="type" required>
+          <option value="ADMIN">Admin</option>
+          <option value="AGENT">Agent</option>
+        </select>
+      </label>
+      <label>
+        <span class="muted" style="font-weight:800">Email</span>
+        <input type="email" name="email" required autocomplete="username" />
+      </label>
+      <label>
+        <span class="muted" style="font-weight:800">Password</span>
+        <input type="password" name="password" required autocomplete="current-password" />
+      </label>
+      <% if (recaptchaEnabled) { %>
+        <div>
+          <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+          <div class="g-recaptcha" data-sitekey="<%= recaptchaSiteKey %>"></div>
+        </div>
+      <% } %>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn btn-primary" type="submit">Sign in</button>
+      </div>
+      <div class="row" style="justify-content:flex-start">
+        <a class="btn" href="/backoffice/forgot-password">Forgot password?</a>
+      </div>
+      <div class="muted" style="font-size:.95em">
+        Tip: configure seed credentials with `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` / `SEED_AGENT_PASSWORD`.
+      </div>
+    </form>
+  </div>
+</main>
+
+<%- include("../partials/footer") %>

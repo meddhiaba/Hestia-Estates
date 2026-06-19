@@ -1,0 +1,67 @@
+[
+  {
+    "text": "I want to book a visit tomorrow at 15:30 for 1 hour",
+    "expected_mode": "BOOK",
+    "expected_fields": ["selectedDay", "selectedTime", "durationMinutes"]
+  },
+  {
+    "text": "Book a visit Friday at 10:00 for 30 minutes",
+    "expected_mode": "BOOK",
+    "expected_fields": ["selectedDay", "selectedTime", "durationMinutes"]
+  },
+  {
+    "text": "Schedule a property visit on Monday at 14:00",
+    "expected_mode": "BOOK",
+    "expected_fields": ["selectedDay", "selectedTime"]
+  },
+  {
+    "text": "I want an appointment tomorrow",
+    "expected_mode": "BOOK",
+    "expected_fields": ["selectedDay"]
+  },
+  {
+    "text": "Can I move my appointment to Friday at 14:00?",
+    "expected_mode": "RESCHEDULE",
+    "expected_fields": ["selectedDay", "selectedTime"]
+  },
+  {
+    "text": "Reschedule my visit to tomorrow",
+    "expected_mode": "RESCHEDULE",
+    "expected_fields": ["selectedDay"]
+  },
+  {
+    "text": "Change my appointment to Monday at 09:30",
+    "expected_mode": "RESCHEDULE",
+    "expected_fields": ["selectedDay", "selectedTime"]
+  },
+  {
+    "text": "Move my visit to 16:00",
+    "expected_mode": "RESCHEDULE",
+    "expected_fields": ["selectedTime"]
+  },
+  {
+    "text": "Please cancel my appointment",
+    "expected_mode": "CANCEL",
+    "expected_fields": []
+  },
+  {
+    "text": "Cancel my visit",
+    "expected_mode": "CANCEL",
+    "expected_fields": []
+  },
+  {
+    "text": "I want to cancel it",
+    "expected_mode": "CANCEL",
+    "expected_fields": []
+  },
+  {
+    "text": "Hello",
+    "expected_mode": "UNKNOWN",
+    "expected_fields": []
+  },
+  {
+    "text": "Thanks",
+    "expected_mode": "UNKNOWN",
+    "expected_fields": []
+  }
+]
